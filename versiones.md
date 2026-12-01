@@ -4,6 +4,21 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.16 (1 de Diciembre de 2026)
+
+- **Blindaje Jurisdiccional Municipal en Auditor de Cédulas, Restricción de Acción Destructiva para Coordinación Municipal y Saneamiento Integral de Expedientes (`admin.js`, `index.html`, `package.json`):**
+  - **Portero Jurisdiccional Estricto para `munadmin` en Auditor de Cédulas (`setupAuditorCedula`):**
+    - Se implementó el control jurisdiccional (`obtenerContextoJurisdiccionAuditor` y `perteneceDocAJurisdiccionAuditor`) en el módulo de Consulta Individual por Cédula para los usuarios con rol Coordinador Municipal (`munadmin`).
+    - Cuando un usuario `munadmin` consulta una cédula que no registra cargos activos en su municipio asignado, el sistema bloquea la exposición de datos de otros municipios y despliega un aviso institucional neutro circunscrito a su jurisdicción (`Sin Registros en el Municipio ...`).
+    - En escenarios de pluricargo inter-municipal (un funcionario con cargos en dos municipios distintos), el sistema filtra el resultado mostrando única y exclusivamente el expediente y parámetros laborales correspondientes al municipio del coordinador consultante.
+    - Se preservó la exclusión estricta de las 9 divisiones de Planta Central / Zona Educativa (`0012` / `SEDE ADMINISTRATIVA`) frente al rol `munadmin` del Municipio Libertador, manteniendo intacta la visibilidad global irrestricta para `superadmin` y `zonadmin`.
+  - **Ocultación y Bloqueo del Botón "Eliminar Expediente" para `munadmin`:**
+    - Se suprimió del renderizado de fichas del Auditor de Cédulas el botón destructivo `🗑️ Eliminar Expediente` para el rol `munadmin` (conservando únicamente `🏫 Ver Escuela` y `👁️ Modo Supervisión`), reforzado con candado programático en el manejador de eventos.
+  - **Saneamiento Quirúrgico en Cloud Firestore (Cascarones y Ubicación Territorial):**
+    - Se eliminaron de raíz en vivo 204 documentos cascarón sin cédula ni nombre (remanentes de bajas previas al enriquecimiento del 11 de noviembre) y se completaron los atributos territoriales (`municipio`, `parroquia`, `plantel`, `estado`) en 60 expedientes activos a partir del catálogo oficial de `planteles`.
+
+---
+
 ### v2.38.15 (27 de Noviembre de 2026)
 
 - **Estandarización Universal Canónica `codigoDEA`, Segregación de Planta Central y Limpieza Masiva en Firestore (`personalWizard.js`, `admin.js`, `main.js`, `index.html`, `package.json`):**

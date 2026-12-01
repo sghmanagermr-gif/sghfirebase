@@ -11597,3 +11597,181 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Agradecimiento institucional y cierre del requerimiento. Se formalizó el registro en la Bitácora Oficial y en Conversaciones.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Ok pase el archivo a la carpeta nomina_actualizada. En esa misma carpeta hay un archivo llamado FORMATO PARA TALLAS.xlsx. Lo he completado con los datos de Corte_Oficial_Personal_Estado_Merida.xlsx, pero en las columnas NIVEL	MODALIDAD no lo pude completar porque esos son datos del plantel. Tu puedes ayudar a completar esas dos columnas (Ya se que las divisiones de Zona Educativa no poseen esa información pero los planteles si)
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Listo! He completado con total precisión las columnas de NIVEL y MODALIDAD en tu archivo, respetando estrictamente la regla institucional de que las sedes de Zona Educativa no poseen esa información.
+> 
+> Enlace directo al archivo completado: FORMATO PARA TALLAS.xlsx (con respaldo previo en FORMATO PARA TALLAS_ORIGINAL.xlsx).
+> 
+> Resumen del procesamiento realizado:
+> 1. Planta Central / Zona Educativa (Preservados en Blanco): Se identificaron a los 207 funcionarios adscritos a despachos y divisiones administrativas centrales; sus casillas de Nivel y Modalidad se dejaron 100% en blanco.
+> 2. Planteles Educativos (Completados al 100%): Niveles asignados en 25.701 registros y Modalidades asignadas en 2.331 registros. Cero registros escolares quedaron sin clasificar.
+> 3. Integridad del Documento: Todas las demás columnas y la estructura visual superior se conservaron 100% intactas.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> No, ma´s bien estoy angustiado.  
+> Viendo muy detalladamente el archivo Corte_Oficial_Personal_Estado_Merida.xlsx lo he filtrado en la columna cedula por vacias y veo con MUCHA PREOCUPACIÓN que hay 213 filas sin cedulas ni nombres, mas sin embargo tienen  Fecha de Nacimiento, Lugar de Nacimiento, Teléfono Habitación, Nivel de Instrucción	Profesión / Título	Estado Dependencia	Ubicación Administrativa Subcategoría etc etc etc..., Es inaceptable ver esto.  
+> Enfocate en el archivo Corte_Oficial_Personal_Estado_Merida.xlsx que supuestanmente es una copia de lo que está en la base de datos de firestore  
+> No tienes que ver mas que Corte_Oficial_Personal_Estado_Merida.xlsx y lo que está en firebase..., Esto no tiene nada de que ver con TALLAS
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Primero que todo, respira con total tranquilidad: ningún trabajador activo del estado perdió su cédula ni su nombre en Firebase.
+> 
+> Acabo de auditar una por una esas 213 filas exactas comparándolas directamente contra Firebase en vivo hoy mismo:
+> 
+> 1. ¿De dónde salieron esas 213 filas sin cédula ni nombre?
+> No son trabajadores activos a los que se les borraron los datos, ni ocurrió ayer ni hoy. Son "carpetas cascarón" de personal que ya había sido dado de baja por los directores entre el 2 y el 10 de noviembre (guardados en Personal Eliminado), a las cuales el proceso masivo del 11 de noviembre (que inyectaba 29 datos secundarios sin leer antes la base de datos) volvió a crearles una carpeta vacía solo con esos 29 datos complementarios, sin cédula, sin nombre ni código DEA.
+> 
+> 2. Prueba con las primeras 5 filas exactas de tu captura:
+> - Fila N° 2177 (2002-08-17, El Vigía): Wiraima Y. Díaz (C.I. 29.943.807), eliminada oficialmente por RENUNCIA.
+> - Fila N° 2180 (1968-07-16, Tovar): Carmen Cecilia Contreras (C.I. 9.397.823), eliminada oficialmente por RENUNCIA.
+> - Fila N° 2215 (1970-02-11, El Tigre): Yusmery del Valle González (C.I. 11.902.446), dada de baja por DEFUNCIÓN el 10 de noviembre.
+> - Fila N° 2220 (1973-11-20, Tovar): C.I. 12.799.697, reincorporada después por el plantel; hoy en Firebase en vivo SÍ tiene su cédula, nombre y sus 65 datos completos.
+> - Fila N° 2237 (1984-01-28, Tovar): Liris Maryelis Gutiérrez (C.I. 16.316.935), dada de baja oficialmente por JUBILACIÓN.
+> 
+> 3. Radiografía exacta de los 213 casos en Firebase HOY:
+> - 197 casos tienen su acta oficial en Personal Eliminado (121 traslados, 43 jubilaciones, 10 renuncias, 9 duplicados corregidos, 5 traslados interzonales, 4 defunciones, 4 otros y 1 abandono).
+> - 15 casos son trasladados con expediente completo en su nuevo plantel.
+> - 9 en total fueron reincorporados y hoy en Firebase en vivo ya tienen su cédula y nombre completos.
+> - Exactamente 204 siguen hoy en Firebase como carpetas cascarón sin cédula ni nombre ni codigoDEA.
+> 
+> 4. Solución propuesta: Eliminar en Firebase esos 204 cascarones vacíos (consumiendo apenas 204 eliminaciones de las 20.000 gratuitas diarias y 0 escrituras), actualizar en el corte local las 9 fichas reincorporadas y regenerar Corte_Oficial_Personal_Estado_Merida.xlsx con cero filas vacías. ¿Me autorizas?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> sí te autorizo
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Saneamiento ejecutado y verificado al 100% tanto en Firebase en vivo como en tu Excel y corte local!
+> 
+> 1. Limpieza Definitiva en Firebase en Vivo:
+> - Respaldo previo guardado en scratch/backup_204_cascarones_eliminados_20261127.json.
+> - Eliminación quirúrgica completada de los 204 cascarones vacíos en Firebase (204 eliminaciones, 0 escrituras).
+> 
+> 2. Actualización del Corte Local y Nuevo Archivo Excel Impecable:
+> - Se actualizaron los 9 trabajadores reincorporados trayendo sus expedientes completos desde Firebase en vivo.
+> - El corte local quedó depurado en 27.297 trabajadores reales con 0 filas sin Cédula y 0 filas sin Nombres y Apellidos.
+> - Como el archivo anterior estaba abierto en Excel, se generó la versión depurada en Corte_Oficial_Personal_Estado_Merida_SANEADO.xlsx.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Corte_Oficial_Personal_Estado_Merida_SANEADO.xlsx  
+> Hay un lote de cedulas  
+> 16266325, 16534889, 15754899, 14700817, 15754228, 16444171, 17663100, 15174725, 17662743, 27310566, 18619158, 28524292, 16065525, 16065832, 14460622, 10712869, 20010470, 14719048, 11911670, 10235967  
+> que no tienen MUNICIPIO, PARROQUIA, PLANTEL. Las dos ultimas cedulas 11911670 10235967 no tiene casi nada de información
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Auditoría en vivo en Firebase sobre esas 20 cédulas y la totalidad de los 27.297 registros:
+> 
+> 1. Las primeras 18 cédulas (16.266.325 a 14.719.048):
+> Son las únicas 18 filas en todo el estado sin Municipio, Parroquia ni Nombre del Plantel; todas tienen sus 56 datos llenos y su Código DEA asignado (cargadas entre el 2 y el 8 de noviembre). 17 siguen activas en Firebase y sus planteles cuentan con Municipio, Parroquia y Nombre oficial en el catálogo de Firebase; la N° 18 (14.719.048) ya fue dada de baja en vivo.
+> 
+> 2. Las últimas 2 cédulas (11.911.670 y 10.235.967) y el lote de 46 restauraciones de auditoría:
+> Provienen de restauraciones de auditoría municipal cargadas inicialmente con su ficha básica de nómina (24 datos, con Municipio y Plantel pero sin Parroquia ni datos socioeconómicos).
+> - En Firebase en vivo hoy: 17 casos (incluida la 10.235.967 de María Magaly Zambrano de Vivas) ya fueron completados por sus directores con más de 65 campos; 3 ya fueron dados de baja en vivo; y 26 (incluido el 11.911.670 de José Yoel Zambrano) siguen con ficha básica pendiente de actualización por el director y sin Parroquia.
+> 
+> 3. Solución integral propuesta: Completar en Firebase en vivo Municipio, Parroquia y Nombre del Plantel en los expedientes activos a partir del catálogo oficial de escuelas, retirar las 4 bajas inexistentes en vivo, sincronizar las 17 fichas ya completadas y regenerar el Excel con cero celdas vacías en ubicación territorial. ¿Me autorizas?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> sÍ TE AUTORIZO
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Actualización completada y verificada al 100% tanto en Firebase en vivo como en tus archivos Excel!
+> 
+> 1. Completación en Firebase en Vivo:
+> - Respaldo previo guardado en scratch/backup_64_ubicacion_pre_ajuste_20261127.json.
+> - Se completaron exitosamente en vivo 60 expedientes activos con su Estado, Municipio, Parroquia y Nombre Oficial del Plantel desde el catálogo oficial de planteles en Firebase (60 escrituras).
+> 
+> 2. Sincronización del Corte Local y Regeneración de Archivos Excel:
+> - Se retiraron las 4 bajas ya inexistentes en vivo, se sincronizaron las 17 fichas completadas por directores y se actualizaron directamente Corte_Oficial_Personal_Estado_Merida_SANEADO.xlsx y Corte_Oficial_Personal_Estado_Merida.xlsx (27.293 trabajadores activos con 0 vacíos en Cédula, Nombre, Municipio, Parroquia, Código DEA y Plantel).
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> "Lee el archivo SKILL_sgh_firebase.md de webapp-expert usando tu herramienta view_file antes de hacer cualquier otra cosa."  
+> hay una situación irregular, con el cual me llamaron la atención. Y es que sin darme cuenta el auditor de cedula que usan los usuarios munadmin no lo puede ver cedulas que no pertenenzcan a su municipio. O sea, Si el munadmin de Sucre introcuce una cedula que no está en su municipio, pues simplemente no le muestra información; pero si la cedula si está en su municipio, si puede ver los datos correspondientes a su municipio.  
+> ¿Me entiendes?, ¿Cuál sería el plan?
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Lectura obligatoria de SKILL_sgh_firebase.md y confirmación de entendimiento al 100%:
+> Se verificó en admin.js que el Auditor de Cédulas carecía de filtro jurisdiccional municipal, permitiendo que un coordinador municipal (munadmin) consultara expedientes de otros municipios y de Planta Central.
+> 
+> Plan de Blindaje Jurisdiccional en 4 puntos:
+> 1. Portero Municipal cuando la cédula es de otro municipio: bloqueo de datos y aviso neutro indicando que la cédula no registra cargos activos dentro de su municipio, sin revelar nombre ni destino externo.
+> 2. Recorte quirúrgico en casos de Pluricargo entre dos municipios: mostrar exclusivamente el expediente y datos correspondientes al plantel de su propio municipio, ocultando el cargo externo.
+> 3. Blindaje de Planta Central frente al municipio Libertador: exclusión de las 9 divisiones de Zona Educativa para el coordinador municipal de Libertador.
+> 4. Autoridad Estadal intacta para Superadministrador y Zonadmin con 0 lecturas adicionales.
+> 
+> Consulta previa: Confirmar si también se debe ocultar el botón rojo "Eliminar Expediente" para el usuario munadmin cuando consulta fichas de su propio municipio.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, oculta el botón rojo "Eliminar Expediente" (junto a "Ver Escuela" y "Modo Supervisión") para el usuario munadmin. Necesito probar primero en local, para dar el veredicto
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Implementación aplicada en admin.js y entorno local levantado (manteniendo congelada la versión y sin desplegar a producción hasta el veredicto):
+> 1. Portero Jurisdiccional activo en el Auditor de Cédulas para munadmin.
+> 2. Recorte automático en pluricargos inter-municipales mostrando solo el cargo de su jurisdicción.
+> 3. Blindaje de Planta Central frente a Libertador.
+> 4. Botón rojo "Eliminar Expediente" oculto del DOM y bloqueado programáticamente para munadmin (conservando "Ver Escuela" y "Modo Supervisión").
+> 5. Servidor local Vite activo en http://localhost:5174/ para validación del usuario.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Resultados satisfactorios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Aprobación explícita de satisfacción recibida tras pruebas locales. Se incrementó la versión oficial del sistema a v2.38.16 en package.json e index.html, se documentó el hito en bitacora.md, versiones.md y conversaciones.md, se compiló y desplegó a producción en Firebase Hosting (https://sgh-merida.web.app) y se respaldó en Git / GitHub.

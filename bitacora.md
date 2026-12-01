@@ -5815,3 +5815,42 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
     - Filas totales: 27.502 (1 fila de encabezado + 27.501 filas de personal).
     - Dimensiones y peso: 65,24 MB con autoajuste de anchos de columnas para legibilidad instantánea en Microsoft Excel.
   * **Verificación:** Libro validado mediante SheetJS (`Rows: 27502, Columns: 60, Sheet: NÓMINA PERSONAL MÉRIDA`). Aprobación explícita de satisfacción del usuario ("Sí satisfactorios.").
+
+
+---
+
+### Hito: Saneamiento Quirúrgico en Firestore (204 Cascarones Fantasma y 60 Ubicaciones Territoriales) y Consolidación de Reportes Estatales
+- **Fecha:** 2026-11-27 ~16:35 (Hora Local Venezuela).
+- **Módulos:** Colección Cloud Firestore `cargos_personal`, Corte Local `scratch/corte_oficial_firestore_personal.json` y Reportes Institucionales Excel (`Corte_Oficial_Personal_Estado_Merida_SANEADO.xlsx`, `FORMATO PARA TALLAS.xlsx`).
+- **Objetivo:**
+  1. Completar las columnas `NIVEL` y `MODALIDAD` en `FORMATO PARA TALLAS.xlsx` para los planteles escolares, preservando en blanco las 9 divisiones de Planta Central / Zona Educativa.
+  2. Diagnosticar forensemente y erradicar de raíz en Cloud Firestore 213 registros anómalos sin cédula ni nombre detectados en el corte estadal, así como subsanar 64 registros con ubicación territorial incompleta (`municipio`, `parroquia`, `plantel`).
+- **Hallazgos Forenses y Acciones Ejecutadas:**
+  * **Diagnóstico y Purga de Cascarones Fantasma (204 eliminados / 9 sincronizados):**
+    - Se demostró que los 213 registros sin cédula ni nombre correspondían a bajas legítimas ejecutadas entre el 2 y el 10 de noviembre (197 documentadas en `personal_eliminado` y 15 traslados activos en otros planteles) que fueron recreadas accidentalmente como documentos parciales de 29 campos socioeconómicos durante el enriquecimiento masivo sin lectura del 11 de noviembre.
+    - Previo respaldo en `scratch/backup_204_cascarones_eliminados_20261127.json`, se eliminaron atómicamente en Firestore (con precondición `currentDocument.updateTime`) los 204 cascarones activos y se sincronizaron los 9 expedientes ya reincorporados en vivo por sus directores.
+  * **Homologación Territorial en Vivo (60 expedientes actualizados / 4 bajas depuradas):**
+    - Se consultaron en vivo los 49 planteles maestros asociados y se inyectaron quirúrgicamente `municipio`, `parroquia`, `plantel`, `ubicacion-fisica` y `estado` en 60 expedientes activos de `cargos_personal`, sincronizando además 17 fichas de restauración ya completadas por directores.
+    - El corte consolidado (`27.293` trabajadores activos) quedó certificado con `0` vacíos en Cédula, Nombre, Municipio, Parroquia, Código DEA y Plantel.
+
+---
+
+### Hito: Blindaje Jurisdiccional Municipal en Auditor de Cédulas y Restricción de Eliminación para `munadmin` (v2.38.16)
+- **Fecha:** 2026-12-01 ~14:10 (Hora Local Venezuela).
+- **Módulos:** Panel Administrativo — Auditor de Cédulas, Pluricargos y Alertas Rojas (`webapp/src/admin.js`, `webapp/index.html`, `webapp/package.json`).
+- **Objetivo:**
+  1. Impedir que los usuarios con rol Coordinador Municipal (`munadmin`) consulten o visualicen en el Auditor de Cédulas expedientes de funcionarios pertenecientes a otros municipios o a las divisiones de Planta Central / Zona Educativa.
+  2. Garantizar que en casos de pluricargo compartido entre dos municipios, el `munadmin` visualice exclusivamente el cargo adscrito a su propio municipio.
+  3. Ocultar y bloquear para el rol `munadmin` el botón destructivo `🗑️ Eliminar Expediente` en las fichas del Auditor de Cédulas.
+- **Cambios Técnicos (v2.38.16):**
+  * **Portero Jurisdiccional en `setupAuditorCedula` (`webapp/src/admin.js`):**
+    - Se implementaron las funciones internas `obtenerContextoJurisdiccionAuditor()` y `perteneceDocAJurisdiccionAuditor(d, ctx)`, normalizando el municipio asignado al coordinador mediante `normalizarMunicipio`.
+    - Se protegió `resolverDatosPlantel` para que en sesiones `munadmin` no sobrescriba `currentPlanteles` con cachés estadales, incorporando resolución puntual de `planteles/{dea}` solo si algún registro careciera de municipio explícito.
+    - Antes de invocar `renderResultadosAuditoria`, la colección `docs` se filtra estrictamente a los cargos pertenecientes al municipio del `munadmin`, excluyendo de forma explícita cualquier sede de Planta Central (`0012` / `es_planta` / `SEDE ADMINISTRATIVA`).
+    - Cuando `docs.length === 0` para `munadmin`, se renderiza la tarjeta institucional neutra *"Sin Registros en el Municipio {MUNICIPIO}"*, sin filtrar existencia ni ubicación del funcionario en otras jurisdicciones.
+  * **Supresión y Candado de Acción Destructiva:**
+    - Se condicionó el renderizado de `.btn-auditor-eliminar-expediente` a `!ctxJurisdiccion.esMunAdmin`, dejando disponibles para `munadmin` únicamente `🏫 Ver Escuela` y `👁️ Modo Supervisión`.
+    - Se añadió validación defensiva en el listener de eliminación para abortar cualquier invocación desde rol `munadmin`.
+  * **Verificación, Despliegue y Resguardo:**
+    - Validado satisfactoriamente en servidor local por el Super Administrador (*"Resultados satisfactorios"*).
+    - Incremento de versión SemVer a `v2.38.16`, compilación de producción con Vite, despliegue en vivo a Firebase Hosting (`https://sgh-merida.web.app`) y respaldo en GitHub.

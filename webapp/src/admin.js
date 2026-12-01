@@ -7921,8 +7921,57 @@ export function initAdminDashboard(dbInstance, user) {
 
     if (!formAuditor) return;
 
+    function obtenerContextoJurisdiccionAuditor() {
+      const activeUser = window.sgh_user_data || userData || {};
+      const rol = String(activeUser.rol || '').trim().toLowerCase();
+      const esMunAdmin = rol === 'munadmin';
+      const esPlantaAdmin = rol === 'plantaadmin' || rol === 'plantadmin';
+      const munRaw = String(activeUser.jerarquia?.municipio || activeUser.municipio || '').trim().toUpperCase();
+      let munNorm = normalizarMunicipio(munRaw);
+      if (esMunAdmin && !munNorm && Array.isArray(currentPlanteles) && currentPlanteles.length > 0) {
+        munNorm = normalizarMunicipio(currentPlanteles[0].municipio || '');
+      }
+      return {
+        rol,
+        esMunAdmin,
+        esPlantaAdmin,
+        munNorm,
+        munVisual: munNorm || munRaw || 'SU MUNICIPIO'
+      };
+    }
+
+    function perteneceDocAJurisdiccionAuditor(d, ctx) {
+      if (!ctx.esMunAdmin && !ctx.esPlantaAdmin) return true;
+      const infoP = resolverDatosPlantel(d);
+      const deaUpper = String(infoP.dea || d.codigoDEA || d['codigo-plantel'] || d.codigoPlantel || '').trim().toUpperCase();
+      const denomUpper = String(infoP.denominacionPlantel || d.denominacion || '').trim().toUpperCase();
+      const esSedePlanta = Boolean(
+        infoP.esPlantaPlantel ||
+        d.es_planta === true ||
+        deaUpper.startsWith('0012') ||
+        denomUpper === 'SEDE ADMINISTRATIVA'
+      );
+
+      if (ctx.esPlantaAdmin) {
+        return esSedePlanta;
+      }
+
+      if (ctx.esMunAdmin) {
+        if (esSedePlanta) return false;
+        if (!ctx.munNorm) return false;
+        const munOrigen = (infoP.municipio && infoP.municipio !== 'N/R')
+          ? infoP.municipio
+          : (d.municipio || d['MUNICIPIO'] || '');
+        const docMunNorm = normalizarMunicipio(String(munOrigen).trim().toUpperCase());
+        return Boolean(docMunNorm && docMunNorm === ctx.munNorm);
+      }
+
+      return true;
+    }
+
     function resolverDatosPlantel(d, plantelesMap = null) {
-      if ((!Array.isArray(currentPlanteles) || currentPlanteles.length === 0) && typeof obtenerPlantelesEstadalCache === 'function') {
+      const ctxJ = obtenerContextoJurisdiccionAuditor();
+      if (!ctxJ.esMunAdmin && (!Array.isArray(currentPlanteles) || currentPlanteles.length === 0) && typeof obtenerPlantelesEstadalCache === 'function') {
         const cacheP = obtenerPlantelesEstadalCache();
         if (Array.isArray(cacheP) && cacheP.length > 0) currentPlanteles = cacheP;
       }
@@ -8076,6 +8125,28 @@ export function initAdminDashboard(dbInstance, user) {
           }
         }
 
+        // Filtro estricto de jurisdicción para Coordinadores Municipales (munadmin) y Planta Central
+        const ctxJurisdiccion = obtenerContextoJurisdiccionAuditor();
+        if (ctxJurisdiccion.esMunAdmin || ctxJurisdiccion.esPlantaAdmin) {
+          for (const itemDoc of docs) {
+            const infoTmp = resolverDatosPlantel(itemDoc);
+            const deaTmp = String(infoTmp.dea || '').trim().toUpperCase();
+            if ((!infoTmp.municipio || infoTmp.municipio === 'N/R') && deaTmp && deaTmp !== 'S/D') {
+              try {
+                const snapPl = await consultarDocSeguro(doc(db, 'planteles', deaTmp));
+                if (snapPl.exists()) {
+                  const plData = snapPl.data() || {};
+                  if (!itemDoc.municipio && plData.municipio) itemDoc.municipio = plData.municipio;
+                  if (!itemDoc.parroquia && plData.parroquia) itemDoc.parroquia = plData.parroquia;
+                  if (!itemDoc.denominacion && plData.denominacion) itemDoc.denominacion = plData.denominacion;
+                  if (plData.es_planta) itemDoc.es_planta = true;
+                }
+              } catch (ePl) {}
+            }
+          }
+          docs = docs.filter(d => perteneceDocAJurisdiccionAuditor(d, ctxJurisdiccion));
+        }
+
         renderResultadosAuditoria(cleanCedula, docs);
       } catch (err) {
         console.error("Error en auditoría de cédula:", err);
@@ -8120,9 +8191,30 @@ export function initAdminDashboard(dbInstance, user) {
     function renderResultadosAuditoria(cedulaBuscada, docs) {
       if (!resultadosBody) return;
       resultadosBody.style.display = 'block';
+      const ctxJurisdiccion = obtenerContextoJurisdiccionAuditor();
 
-      // CASO 1: NO ENCONTRADO
+      // CASO 1: NO ENCONTRADO (O FUERA DE JURISDICCIÓN MUNICIPAL)
       if (docs.length === 0) {
+        if (ctxJurisdiccion.esMunAdmin) {
+          resultadosBody.innerHTML = `
+            <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 35px 25px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+              <div style="font-size: 2.8rem; margin-bottom: 12px;">⚪</div>
+              <h3 style="color: #334155; margin: 0 0 10px; font-size: 1.3rem;">Sin Registros en el Municipio ${escaparHtmlAuditor(ctxJurisdiccion.munVisual)}</h3>
+              <p style="color: #64748b; font-size: 0.95rem; max-width: 540px; margin: 0 auto 20px;">
+                No se localizó ningún cargo activo en los planteles del <strong>Municipio ${escaparHtmlAuditor(ctxJurisdiccion.munVisual)}</strong> para la cédula <strong style="color: #0f172a; font-family: monospace;">V-${escaparHtmlAuditor(cedulaBuscada)}</strong>.
+              </p>
+              <div style="background: #f8fafc; border-left: 4px solid #0284c7; padding: 12px 18px; border-radius: 6px; display: inline-block; text-align: left; max-width: 520px; font-size: 0.85rem; color: #475569;">
+                ℹ️ <strong>Ámbito de Consulta Municipal:</strong>
+                <ul style="margin: 5px 0 0 18px; padding: 0;">
+                  <li>Su perfil consulta únicamente el personal adscrito a los planteles educativos de su municipio.</li>
+                  <li>Verifique que la cédula esté escrita correctamente o confirme si el funcionario aún no ha sido incorporado por el director del plantel.</li>
+                </ul>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
         resultadosBody.innerHTML = `
           <div style="background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 35px 25px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
             <div style="font-size: 2.8rem; margin-bottom: 12px;">⚪</div>
@@ -8593,11 +8685,13 @@ export function initAdminDashboard(dbInstance, user) {
                   style="background: #0284c7; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;">
                   👁️ Modo Supervisión
                 </button>
+                ${!ctxJurisdiccion.esMunAdmin ? `
                 <button type="button" class="btn-auditor-eliminar-expediente" data-id="${d.id}" data-cedula="${ced}"
                   style="background: #ef4444; color: white; border: none; padding: 7px 14px; border-radius: 6px; font-size: 0.82rem; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px;"
                   title="Eliminar este expediente de la base de datos">
                   🗑️ Eliminar Expediente
                 </button>
+                ` : ''}
               </div>
             </div>
 
@@ -8732,6 +8826,10 @@ export function initAdminDashboard(dbInstance, user) {
 
       resultadosBody.querySelectorAll('.btn-auditor-eliminar-expediente').forEach(btn => {
         btn.addEventListener('click', async () => {
+          if (obtenerContextoJurisdiccionAuditor().esMunAdmin) {
+            showToast("El Coordinador Municipal no tiene potestad para eliminar expedientes desde el Auditor.", "warning");
+            return;
+          }
           const docId = btn.getAttribute('data-id');
           const ced = btn.getAttribute('data-cedula');
           const confirmado = await showConfirm(
