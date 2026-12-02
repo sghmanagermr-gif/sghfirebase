@@ -11851,3 +11851,17 @@ Creo que solo 2 están en el RAC.xlsx"
 > Sí son satisfactorios.  
 > Necesito me identifiques los municipios con sus planteles que no están solventes con las tallas. discriminados por dependencias: NACIONAL, ESTADAL, MUNICIPAL, SUBVENCIONADA y PRIVADA.  
 > No en tabla, en forma de listado (viñetas)
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Entrega del listado completo en formato puro de viñetas (sin ninguna tabla) de las 615 instituciones no solventes de los 23 municipios y el anexo separado de Planta Central, discriminado por las 5 dependencias (NACIONAL, ESTADAL, MUNICIPAL, SUBVENCIONADA y PRIVADA), disponible tanto en pantalla (planteles_no_solventes_tallas.md) como en nomina_acualizada/LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.md.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Perfecto. así es como quiero el Listado. Ahora colocalo en formato docx

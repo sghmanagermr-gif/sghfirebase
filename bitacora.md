@@ -5864,3 +5864,11 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
 - **Acciones y Resultados:**
   * **Respaldo Total Paginado (`pageSize=300`):** Extracción íntegra y validada sin corrupción de las 10 colecciones activas de `sgh-merida` (`35.143` documentos totales, `93,73 MB`): `cargos_personal` (29.546), `personal_eliminado` (2.761), `planteles` (1.227), `usuarios` (1.221), `personal_traslados_log` (246), `personal_traslados` (137), `sistema` (2), `configuracion` (1), `estadisticas` (1) y `sistema_control` (1), respetando el margen diario del Plan Spark.
   * **Diagnóstico Ejecutivo de Tallas de Personal:** Sobre `28.795` cargos activos reales evaluados en memoria (0 lecturas a Firestore), se determinó un cumplimiento del `82,7%` (`23.826` completos en Camisa, Pantalón y Zapato) frente a `4.969` pendientes (`17,3%`), identificando que la ausencia de talla de pantalón en la nómina base explica casi la totalidad del faltante (`4.947` casos). Aprobado explícitamente por el Super Administrador (*"Sí son satisfactorios."*).
+
+
+---
+
+### Hito: Generación del Listado Institucional en Viñetas de Planteles No Solventes en Tallas por Dependencia
+- **Fecha:** 2026-12-02 ~08:55 (Hora Local Venezuela).
+- **Módulos:** Reportes Ejecutivos de Dotación (`nomina_acualizada/LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.md`).
+- **Resultados:** Se consolidó en formato jerárquico puro de viñetas (0 tablas) el inventario exhaustivo de las `615` instituciones con tallas pendientes (`4.969` cargos en los 23 municipios y Planta Central), discriminadas explícitamente en cada jurisdicción bajo las 5 categorías ministeriales (`NACIONAL: 351`, `ESTADAL: 262`, `MUNICIPAL: 1`, `SUBVENCIONADA: 1`, `PRIVADA: 0`). Aprobado explícitamente por el Super Administrador (*"Perfecto. así es como quiero el Listado."*).
