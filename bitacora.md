@@ -5854,3 +5854,13 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
   * **Verificación, Despliegue y Resguardo:**
     - Validado satisfactoriamente en servidor local por el Super Administrador (*"Resultados satisfactorios"*).
     - Incremento de versión SemVer a `v2.38.16`, compilación de producción con Vite, despliegue en vivo a Firebase Hosting (`https://sgh-merida.web.app`) y respaldo en GitHub.
+
+
+---
+
+### Hito: Respaldo Integral Paginado en Vivo de Firestore (35.143 Documentos) y Auditoría Ejecutiva de Tallas de Dotación
+- **Fecha:** 2026-12-01 ~20:10 (Hora Local Venezuela).
+- **Módulos:** Persistencia Local (`scratch/respaldo_firestore_2026-12-01/`) y Analítica Institucional en Memoria Zero-Cost.
+- **Acciones y Resultados:**
+  * **Respaldo Total Paginado (`pageSize=300`):** Extracción íntegra y validada sin corrupción de las 10 colecciones activas de `sgh-merida` (`35.143` documentos totales, `93,73 MB`): `cargos_personal` (29.546), `personal_eliminado` (2.761), `planteles` (1.227), `usuarios` (1.221), `personal_traslados_log` (246), `personal_traslados` (137), `sistema` (2), `configuracion` (1), `estadisticas` (1) y `sistema_control` (1), respetando el margen diario del Plan Spark.
+  * **Diagnóstico Ejecutivo de Tallas de Personal:** Sobre `28.795` cargos activos reales evaluados en memoria (0 lecturas a Firestore), se determinó un cumplimiento del `82,7%` (`23.826` completos en Camisa, Pantalón y Zapato) frente a `4.969` pendientes (`17,3%`), identificando que la ausencia de talla de pantalón en la nómina base explica casi la totalidad del faltante (`4.947` casos). Aprobado explícitamente por el Super Administrador (*"Sí son satisfactorios."*).
