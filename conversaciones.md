@@ -11865,3 +11865,501 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Mensaje del Usuario:**  
 > Perfecto. así es como quiero el Listado. Ahora colocalo en formato docx
+
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Listo! Ya tienes el listado completo convertido a documento oficial de Microsoft Word con la misma estructura exacta de viñetas jerárquicas, negritas y encabezados por municipio y dependencia (sin ninguna tabla):
+> 
+> 👉 **[LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.docx](file:///c:/Proyectos/sgh-mr%20-%20firebase/nomina_acualizada/LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.docx)**
+> 
+> Quedó guardado directamente dentro de tu carpeta de nómina actualizada, listo para abrir en Word, imprimir o compartir con las autoridades y coordinadores municipales.
+> 
+> ---
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> El archivo cargos_personal.json lo necesito en un archivo xlsx
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Listo! Ya convertí tu archivo de respaldo de personal a formato Excel con sus **60 columnas oficiales** y totalmente depurado de registros en blanco o de prueba:
+> 
+> * 👉 **En tu carpeta de nómina actualizada:** [cargos_personal_2026-12-01.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/nomina_acualizada/cargos_personal_2026-12-01.xlsx)
+> * 👉 **En tu carpeta de respaldo del 01/12/2026:** [cargos_personal.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/scratch/respaldo_firestore_2026-12-01/cargos_personal.xlsx)
+> 
+> ---
+> 
+> ### Certificación de Calidad del Archivo Generado
+> * **Total de cargos activos reales incluidos:** **28.795** filas de personal (68,59 MB).
+> * **Filas sin Cédula:** **0**
+> * **Filas sin Nombres y Apellidos:** **0**
+> * **Filas sin Municipio:** **0**
+> * **Filas sin Parroquia:** **0**
+> * **Filas sin Código DEA:** **0**
+> * **Filas sin Nombre del Plantel:** **0**
+> 
+> *(Se excluyeron automáticamente los 4 registros de la escuela piloto de pruebas y las carpetas completamente vacías sin datos, para que al filtrarlo en Excel no encuentres ninguna fila en blanco).*
+> 
+> ---
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Antes de responder a tu pregunta. Te pregunto: 
+> 
+> - Cuando el personal se registra, al dar clic en id="btn-guardar-empleado-inline" el dato del campo id="wp-dependencia": ¿se guarda en la base de datos? Si es positivo: ¿en que columna está o entre cuáles columnas está? del archivo: cargos_personal.xlsx
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> **Sí, positivo al 100%.**
+> 
+> 1. **¿Se guarda en la base de datos?**
+>    * **Sí.** Al hacer clic en el botón de guardar empleado, el sistema toma el valor elegido en ese selector de Dependencia y lo graba directamente dentro del expediente del funcionario en Firestore bajo el campo **dependencia**.
+> 
+> 2. **¿En qué columna está dentro de [cargos_personal_2026-12-01.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/nomina_acualizada/cargos_personal_2026-12-01.xlsx) / [cargos_personal.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/scratch/respaldo_firestore_2026-12-01/cargos_personal.xlsx)?**
+>    * Está exactamente en la **Columna U** (columna número **21**), con el título **Dependencia**.
+>    * Se encuentra ubicada justo **entre**:
+>      * A la izquierda: **Columna T (Plantel)**
+>      * A la derecha: **Columna V (Ubicación Administrativa)**
+> 
+> *(Nota útil por si filtras esa Columna U ahora mismo: allí verás los valores que el director le asignó al cargo de cada trabajador —actualmente NACIONAL con 22.041 cargos, ESTADAL con 6.745 y MUNICIPAL con 9—, ya que incluso en colegios subvencionados como Fe y Alegría, el personal registrado cobra por nómina NACIONAL).*
+> 
+> Quedo atento a tu revisión y a tu confirmación de si los resultados fueron satisfactorios.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Ok acabo de actualizar el archivo FORMATO PARA TALLAS_ORIGINAL.xlsx pero necesito me ayude a completar las columnas NIVEL	y/o MODALIDAD con los datos correspondientes. de los planteles que está en la colección planteles
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya crucé las 22.041 filas del archivo con los registros de la colección de planteles; ahora voy a verificar celda por celda que las columnas de nivel y modalidad, así como todos los estilos visuales del formato original, hayan quedado intactos.
+> 
+> Listo. Ya quedó actualizado directamente el archivo [FORMATO PARA TALLAS_ORIGINAL.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/nomina_acualizada/FORMATO%20PARA%20TALLAS_ORIGINAL.xlsx) tomando la información correspondiente de la colección de planteles y conservando intactos todos los estilos, colores, bordes, encabezados combinados, las demás columnas y la segunda hoja del libro.
+> 
+> ### Resumen de la actualización (22.041 registros de personal)
+> 
+> * **Columna E (NIVEL) completada en 20.639 filas escolares:**
+>   * Inicial - Primaria: **6.636**
+>   * Media General: **3.918**
+>   * Inicial: **2.887**
+>   * Primaria: **2.533**
+>   * Inicial-Primaria-Media General: **2.297**
+>   * Media Técnica: **935**
+>   * Media General - Media Técnica: **689**
+>   * Primaria - Media General: **608**
+>   * Inicial-Primaria-Media Técnica: **136**
+> * **Columna F (MODALIDAD) completada en 1.209 filas escolares:**
+>   * Especial: **675**
+>   * Adulto: **534**
+>   *(19 trabajadores del plantel CCB La Azulita cuentan simultáneamente con Nivel Media General y Modalidad Adulto según su ficha institucional).*
+> * **Planta Central / Zona Educativa dejada en blanco:** **212** registros pertenecientes exclusivamente a las 9 divisiones administrativas (ningún plantel escolar quedó sin su nivel o modalidad).
+> * **Respaldo preventivo previo:** se resguardó una copia exacta antes de la edición en [backup_FORMATO_PARA_TALLAS_ORIGINAL_20261202.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/scratch/backup_FORMATO_PARA_TALLAS_ORIGINAL_20261202.xlsx).
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> en la carpeta consultas hay un archivo llamado CESES_PENDIENTES_MERIDA.xlsx, necesito identificar: MUNICIPIO E INSTITUCION DE LOS FUNCIONARIOS DE ESA DATA.
+> Después de la columna ESTADO. agrega dos columnas con esos datos, por favor.
+> 
+> Y en una columna adicional, idenfica si hay incogruencia en la cedula y nombres
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya revisé la estructura del archivo de ceses pendientes (263 registros en la hoja Mérida); ahora voy a cruzar cada funcionario por cédula y por nombres contra la base de datos del sistema para ubicar su municipio, su institución y detectar cualquier incongruencia.
+> 
+> Estoy completando la búsqueda profunda de las cédulas y nombres en los registros históricos del sistema; enseguida proceso los resultados.
+> 
+> Estoy consolidando el cruce contra los cortes históricos para asegurar que ningún funcionario quede sin su municipio e institución; aguarda unos segundos mientras finaliza.
+> 
+> Sigo verificando los últimos archivos locales de estructura para descartar cualquier registro adicional antes de armar las nuevas columnas.
+> 
+> Estoy aplicando la comparación de similitud de nombres y dígitos de cédula para detectar cualquier error de transcripción oculto.
+> 
+> Estoy terminando de extraer el detalle de los últimos dos registros históricos localizados para pasar enseguida a completar el archivo Excel.
+> 
+> Ya casi termina la revisión puntual de esos dos casos; en breves instantes tendré el resultado completo.
+> 
+> Aguardando el cierre del proceso en segundo plano.
+> 
+> Ya quedaron procesados los 31.560 expedientes con nombre completo; en un instante finaliza el cruce definitivo y actualizo el libro Excel.
+> 
+> Ya completé el cruce integral de los 263 registros contra el personal activo y el histórico de bajas del sistema; ahora voy a incorporar las tres nuevas columnas después de Estado en el archivo Excel respetando su formato y filtros.
+> 
+> Listo. Ya quedó actualizado directamente el archivo [CESES_PENDIENTES_MERIDA.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/consultas/CESES_PENDIENTES_MERIDA.xlsx) conservando el diseño corporativo original, los colores alternos de las filas, el panel inmovilizado y extendiendo los filtros automáticos hasta las nuevas columnas.
+> 
+> Justo después de la columna **ESTADO** (columna G) se agregaron las tres columnas solicitadas:
+> * **Columna H — MUNICIPIO**
+> * **Columna I — INSTITUCIÓN**
+> * **Columna J — INCONGRUENCIA EN CÉDULA Y NOMBRES**
+> 
+> ### Resumen ejecutivo del cruce (263 registros totales)
+> 
+> * **189 funcionarios ubicados con Municipio e Institución identificados** (70 aún activos en nómina y 119 registrados en el historial de bajas del sistema):
+>   * **144 sin incongruencia:** coincidencia plena de cédula y nombres.
+>   * **4 con incongruencia en el número de cédula** (diferencia de un dígito entre el listado de ceses y el sistema, localizados por su nombre completo):
+>     * *María del Rosario Noguera Noguera*: figura con cédula **9.047.599** en el archivo y **9.247.599** en el sistema (Arzobispo Chacón — Esc-Estado Barinas).
+>     * *María Mercedez Belandria Flores*: figura con cédula **9.398.009** en el archivo y **9.398.809** en el sistema (Alberto Adriani — Escuela El Ceibal).
+>     * *Sara Beatriz Reinoza Montilva*: figura con cédula **8.027.635** en el archivo y **8.027.535** en el sistema, además de variación en el segundo apellido (Libertador — GE Estado Lara).
+>     * *Sujeey Sulimar Terán Paredes*: figura con cédula **16.657.876** en el archivo y **166.577.876** con un dígito repetido en el sistema (Pueblo Llano — NER-Nuc Esc Rural N 271).
+>   * **6 con incongruencia sustancial en nombres o apellidos** (misma cédula, pero cambia un nombre o apellido por otro diferente, o tiene los apellidos invertidos: *Molina González* vs *Molina Rosales*, *Jesús Manuel* vs *José Manuel*, *Marisela González de Nieto* vs *Gonzales Paredes Marisela*, *Yajaira del Carmen Mora de Chacón* vs *Yajaira Coromoto Mora*, *Romero Dávila* vs *Romero de Pereira*, y *Salinas Escalona* vs *Escalona Salinas*).
+>   * **15 con incongruencia ortográfica o de escritura** (variaciones de letras como *Yohana/Johana*, *Gladys/Gladis*, *Gonsales/Gonzáles*, *Humberto/Humbeto*, *Contreras/Contreas*, *Cordova/Cordoba*, *Ysabel/Ysabell*, *Marlene/Marle*, *Delia/Dellia*, *Yzarra/Izarra*, *Lizbeth/Lisbeth*, *Wolfgang/Wolffang*, *Ybony/Ybonny*, *Yvan/Iván* y nombres unidos sin espacio como *Yoliesperanza*).
+>   * **20 con nombre o apellido parcial/abreviado** (casos donde en una de las dos datas se omitió o abrevió el segundo nombre o segundo apellido, dejando indicado exactamente cómo aparece en el sistema).
+> * **74 funcionarios sin registro en la base de datos del SGH Mérida:** quedaron identificados explícitamente en las nuevas columnas como no registrados en el sistema para facilitar su filtrado directo en Excel.
+> * **Respaldo previo:** antes de modificar el archivo se guardó una copia intacta del original en [backup_CESES_PENDIENTES_MERIDA_20261203.xlsx](file:///c:/Proyectos/sgh-mr%20-%20firebase/scratch/backup_CESES_PENDIENTES_MERIDA_20261203.xlsx).
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> "Lee el archivo SKILL_sgh_firebase.md de webapp-expert usando tu herramienta view_file antes de hacer cualquier otra cosa."
+> 
+> Tienes claro que hay una parte del html que está oculto. Creo que se llama cuadratura
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Sí, ya leí completo el archivo [SKILL_sgh_firebase.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/.agents/skills/webapp-expert/SKILL_sgh_firebase.md) y tengo totalmente identificados los dos bloques ocultos de **Cuadratura** dentro de [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html):
+> 
+> 1. **Tarjeta de Cuadratura en la vista principal del tablero** ([index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html#L292-L296)): un panel oculto con el título **Cuadratura**, el texto *"Visualiza y genera el reporte de cuadratura en tiempo real"* y el botón **Ver Cuadratura**.
+> 2. **Botón azul de Cuadratura dentro de la ficha del trabajador** ([index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html#L1517-L1533)): un botón en mayúsculas llamado **CUADRATURA**, ubicado justo debajo del bloque de asignación pedagógica y carga horaria (Horas según Recibo, Horas Académicas, Horas Administrativas y Horas por Programar), que actualmente también se mantiene oculto desde [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js#L2826-L2864) y [main.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/main.js#L2784).
+> 
+> Ambos elementos son por ahora cascarones visuales reservados (aún no tienen una ventana o función conectada al hacer clic). Indícame qué deseas activar, diseñar o construir con el módulo de Cuadratura.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Por favor, escucha los audios en el orden 0001 al 0003
+> [Archivos adjuntos en el mensaje: 3]
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Por favor, escucha los audios en el orden 0001 al 0003 para poder sacar conclusiones de lo que haremos con ese módulo cuadratura (que ahora no es cuadratura)
+> [Archivos adjuntos en el mensaje: 3]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya escuché atentamente los tres audios en orden (del 0001 al 0003). El panorama es completamente claro; aquí tienes la síntesis de lo planteado y las conclusiones prácticas de lo que debemos construir.
+> 
+> ---
+> 
+> ### 1. Síntesis de los tres audios
+> 
+> * **Audio 0001 — No es Cuadratura, es la Función Pedagógica para el RAC:**
+>   * Se aclara que esta sección **no debe llamarse ni confundirse con Cuadratura**. Corresponde estrictamente a la **parte pedagógica del RAC** (las funciones reales que cumple el docente dentro del plantel según su nivel o modalidad).
+>   * Actualmente nuestra data ya entrega la **Especialidad que Imparte** y el nivel/modalidad general del plantel, pero al compañero le quedan espacios en blanco porque **falta el detalle específico de atención**:
+>     * **Inicial y Primaria:** qué etapa o grado (1.º a 6.º grado) y qué sección atiende (por ejemplo, 1.º A, 1.º B).
+>     * **Media General y Media Técnica:** qué asignatura o especialidad imparte, en qué año(s) (1.º a 5.º o 6.º año) y en qué sección(es).
+>     * **Educación Especial (Institutos de Educación Especial y Talleres Laborales):** qué área de atención especializada, programa, curso o taller laboral atiende (por ejemplo, manipulación de alimentos, construcción, etc., ya que no dictan una materia tradicional).
+>     * **Adultos / Nocturno (CEA y escuelas de emprendimiento):** qué materia, especialidad o curso imparte y en qué **período(s)** (1.º, 2.º, 3.º, 4.º, 5.º año/período).
+>   * **Meta operativa:** que cada director cargue o actualice esto directamente en el sistema para que el equipo estadal solo tenga que **copiar y pegar** la información en el formato del RAC sin adivinar ni completar celdas a mano.
+> 
+> * **Audio 0002 — Cero matrícula de estudiantes por docente:**
+>   * Al RAC **no le interesa cuántos alumnos** atiende el docente en cada aula (eso sí sería cuadratura).
+>   * Únicamente se requiere capturar cuatro datos concretos del docente: **Grado / Año / Período**, **Sección** y **Especialidad / Asignatura / Taller**.
+> 
+> * **Audio 0003 — Urgencia contrarreloj y prioridad en Planteles Nacionales:**
+>   * Están contrarreloj y necesitan habilitar el sistema lo antes posible para que los directores actualicen esa información conforme la electricidad se los permita.
+>   * **Punto clave de alcance:** si el sistema puede habilitarse **únicamente para los Planteles Nacionales**, es mucho mejor para ellos en esta etapa (dejando los Estadales pendientes para después).
+> 
+> ---
+> 
+> ### 2. Conclusiones de lo que haremos en el sistema
+> 
+> 1. **Transformar el botón oculto de la ficha del trabajador ([index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html#L1517-L1533)):**
+>    * Descartamos por completo el nombre **Cuadratura** (y mantenemos apagada la tarjeta vieja del tablero en [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html#L292-L296)) para evitar confusiones.
+>    * Dentro del bloque verde de **Asignación Pedagógica (Frente a Alumnos)** en [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js), habilitaremos el registro de **Función Pedagógica RAC** (únicamente cuando el trabajador **Atiende Matrícula = SÍ**), adaptando automáticamente las opciones según el nivel o modalidad:
+>      * **Inicial / Primaria:** Etapa o Grado + Sección + Área/Especialidad.
+>      * **Media General / Media Técnica:** Asignatura o Mención + Año(s) + Sección(es) (permitiendo cargar varios años/secciones si un profesor rota en varias aulas, sin pedir cantidad de alumnos).
+>      * **Especial:** Taller, Programa o Área de Atención Especializada + Grupo/Sección.
+>      * **Adultos:** Asignatura, Curso o Especialidad + Período(s) + Sección/Grupo.
+> 2. **Habilitación exclusiva para Planteles Nacionales (protegiendo además la cuota gratuita de Firebase):**
+>    * En el panel de **Control de Despliegue** de [admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js) y en el candado de acceso de [main.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/main.js), podemos agregar un selector de **Dependencia Habilitada** (por ejemplo: **Solo Nacionales** vs **Todas las Dependencias**). Así hoy mismo pueden abrir el acceso en modo edición de personal **solo a los Planteles Nacionales**, ahorrando además miles de lecturas y escrituras diarias.
+> 3. ** Columnas listas para "Copiar y Pegar" en el Excel:**
+>    * En el exportador de nómina de [admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js) agregaremos las columnas exactas con el detalle pedagógico para que el compañero descargue el Excel, copie y pegue directo en su archivo del RAC.
+> 
+> ---
+> 
+> ### Para afinar el diseño antes de programar, confírmame por favor estos 3 detalles:
+> 
+> 1. **Columnas exactas para el "copiar y pegar":** ¿Sabes exactamente qué columnas (nombres y orden, o cómo escriben el dato dentro de la celda, por ejemplo si van en columnas separadas como *Grado/Año/Período*, *Sección* y *Especialidad*, o en columnas por nivel) tiene el formato Excel donde tu compañero va a pegar la información? Si tienes ese encabezado o un ejemplo de una fila llena, lo dejamos idéntico a su plantilla.
+> 2. **Forma de captura en la ficha del docente:** ¿Prefieres que al activar **Atiende Matrícula = SÍ** se abra una **ventana emergente limpia** al pulsar el botón azul (renombrado por ejemplo a **DETALLE PEDAGÓGICO RAC**), o prefieres que los campos aparezcan **desplegados ahí mismo** dentro del recuadro verde sin abrir otra ventana?
+> 3. **Filtro por dependencia en el despliegue:** ¿Confirmas que agreguemos también la opción de **Habilitar solo Planteles Nacionales** en el Control de Despliegue para abrirles el paso únicamente a ellos?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> - Con respecto a a habilitar a solo NACIONALES no es imperativo. Podemos habilitar el sistema para todo, y así ahorrarnos una jornada con las demas dependencias  en el futuro
+> - en el descargable excel debe agregarse las columnas que estamos tratando. Todo lo demas sigue igual
+> 
+> ### 3 detalles:
+> - Ver imagen Captura.PNG. los campos INICIAL Y PRIMARIA 		MEDIA GENERAL Y TÉCNICA			ESPECIAL / JOVENES Y ADULTO/	son solo para referencia visual, no es obligario que aparezcan
+> - al activar Atiende Matrícula = SÍ
+> - No, el despliegue se hará para todas las dependencias.
+> 
+> 
+> ¿Cuál es el plan de implementación? Para yo evaluar
+> [Archivos adjuntos en el mensaje: 1]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Perfecto, con la imagen de referencia y tus tres aclaratorias todo queda definido con precisión quirúrgica. Aquí tienes el **Plan de Implementación** para tu evaluación antes de tocar el sistema:
+> 
+> ---
+> 
+> ### Plan de Implementación — Detalle Pedagógico RAC
+> 
+> #### Fase 1. Captura automática dentro del recuadro verde (al marcar Atiende Matrícula = SÍ)
+> * **Archivos a intervenir:** [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js).
+> * Se descarta definitivamente el antiguo botón oculto de Cuadratura para no abrir ventanas extras ni confundir términos.
+> * Apenas el director seleccione **Atiende Matrícula = SÍ**, dentro del mismo recuadro verde de **Asignación Pedagógica (Frente a Alumnos)** se desplegarán automáticamente las casillas correspondientes según el nivel o modalidad donde da clases el docente:
+>   1. **Si es Inicial o Primaria:**
+>      * **Grado que imparte el docente:** opciones claras para Maternal, Preescolar, 1.º a 6.º Grado, Multigrado o Todos los grados (1.º a 6.º para especialistas de Educación Física, Cultura, Aula Integrada, etc.).
+>      * **Sección:** sección o secciones que atiende (por ejemplo: A, B, Única, o A, B, C).
+>   2. **Si es Media General o Media Técnica:**
+>      * **Especialidad que imparte el docente:** asignatura o mención que dicta (tomando automáticamente lo que el director ya había escrito antes en Especialidad para que no tenga que repetirlo).
+>      * **Año:** opción práctica para marcar uno o varios años a la vez (1.º, 2.º, 3.º, 4.º, 5.º y 6.º año).
+>      * **Secciones:** secciones que atiende (por ejemplo: A, B, C o detalle como 1ero A-B, 2do A).
+>   3. **Si es Educación Especial o Jóvenes y Adultos:**
+>      * **Materia que imparte o Especialidad:** materia, taller laboral, programa o área de atención (también prellenado con la especialidad que ya tuviese registrada el docente).
+>      * **Periodo o Grupo:** período que atiende en Adultos/Nocturno (Período I al VI) o grupo/taller en Especial.
+>   4. **Caso de Complejos Educativos (planteles con varios niveles juntos, como Inicial, Primaria y Media):**
+>      * Si el plantel es combinado, el director verá un selector rápido para indicar en cuál etapa da clases ese docente en particular (*Inicial/Primaria* o *Media General/Técnica*), mostrando solo los campos de esa etapa para evitar llenados cruzados por error.
+> * Cuando **Atiende Matrícula = NO** (directivos sin aula, administrativos, obreros o Planta Central), estos campos quedan ocultos y en blanco.
+> 
+> #### Fase 2. Guía visual rápida para los directores y validación al guardar
+> * **Archivo a intervenir:** [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js).
+> * **Etiqueta de pendiente en la tabla de personal de la escuela:** Para que el director no tenga que abrir expediente por expediente adivinando quién le falta, en la tabla de **Personal Registrado** aparecerá un pequeño aviso visual junto a cada docente que atienda matrícula y aún no tenga cargado su grado/año/período y sección. Al editarlo y guardarlo, el aviso desaparece al instante.
+> * **Validación preventiva:** Si **Atiende Matrícula = SÍ**, al pulsar **Guardar Empleado** el sistema verificará que los campos de su etapa no se hayan dejado en blanco por descuido.
+> * **Protección total de la cuota gratuita de Firebase:** Todos estos datos se guardan en la misma operación única del expediente del trabajador (cero lecturas y cero escrituras adicionales).
+> 
+> #### Fase 3. Inclusión de las 7 columnas exactas en el descargable Excel
+> * **Archivos a intervenir:** [admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js) (descargables Estadal, Municipal y por Plantel) y [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js) (descargable propio del director).
+> * **Todo el resto del Excel permanece intacto** (mismas columnas actuales y mismo orden).
+> * Justo después del bloque pedagógico actual se agregarán, seguidas una tras otra en un solo bloque continuo para copiar y pegar directo, las **7 columnas literales** de tu imagen (sin la fila superior de referencia visual):
+>   1. **GRADO QUE IMPARTE EL DOCENTE**
+>   2. **SECCIÓN**
+>   3. **ESPECIALIDAD QUE IMPARTE EL DOCENTE**
+>   4. **AÑO**
+>   5. **SECCIONES**
+>   6. **MATERIA QUE IMPARTE O ESPECIALIDAD**
+>   7. **PERIODO O GRUPO**
+> * Cada docente llenará únicamente las celdas de su etapa educativa, dejando limpias las de las otras etapas y en blanco las 7 columnas para el personal que no atiende matrícula.
+> 
+> #### Fase 4. Apertura general para todas las dependencias
+> * No se aplica ningún filtro ni bloqueo por dependencia: al habilitar la jornada desde el Control de Despliegue actual, todos los planteles (Nacionales, Estadales, Municipales, Subvencionados, Autónomos y Privados) podrán actualizar sus docentes en una sola jornada.
+> 
+> ---
+> 
+> ¿Apruebas este plan de implementación para proceder a programarlo y levantarlo en tu entorno local de pruebas, o deseas ajustar algún detalle?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> - No es siempre, pero en media a veces sucede: Un docente de Matematicas da matematicas a 1, 2, 3 y 4 año, pero tambien da Física en 3, 4 y 5. Un docente de Sociales puede dar en distintos años distintas materias; ¿Cómo se resuelve eso?
+> - Etiqueta de pendiente en la tabla de personal de la escuela
+> 
+> Espero respuesta
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Excelentes puntos; ambos son clave en la operación real de los liceos y escuelas. Así se resuelve cada uno de forma limpia y sin complicarle la vida al director ni alterar la nómina:
+> 
+> ---
+> 
+> ### 1. ¿Cómo se resuelve cuando un docente de Media dicta varias materias en distintos años?
+> 
+> En el RAC cada cargo del trabajador debe seguir ocupando **una sola fila del Excel** (no se puede duplicar la fila del docente porque se duplicarían su cédula y sus horas de nómina). Lo resolvemos combinando **captura por renglones en pantalla** y **unificación ordenada en una sola celda por columna en el Excel**:
+> 
+> * **En la pantalla del director (dentro del recuadro verde en [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js)):**
+>   * Por defecto aparece **un primer renglón** (Especialidad + Años que atiende + Secciones), que cubre al docente que dicta una sola materia.
+>   * Justo debajo habrá un botón sencillo: **"+ Agregar otra asignatura"**.
+>   * Si el profesor da Matemática y Física (o varias áreas de Sociales en distintos años), el director agrega un segundo o tercer renglón independiente:
+>     * *Renglón 1:* Especialidad: **MATEMÁTICA** — Años marcados: **1.º, 2.º, 3.º, 4.º** — Secciones: **A, B**
+>     * *Renglón 2:* Especialidad: **FÍSICA** — Años marcados: **3.º, 4.º, 5.º** — Secciones: **A**
+>   * *(Este mismo botón también estará disponible en Jóvenes y Adultos por si un docente nocturno dicta distintas materias en distintos períodos).*
+> 
+> * **En el Excel descargable (una sola fila para ese docente):**
+>   * Si dicta **una sola materia**, las tres columnas salen directas y limpias:
+>     * **ESPECIALIDAD QUE IMPARTE EL DOCENTE:** MATEMÁTICA
+>     * **AÑO:** 1ERO, 2DO, 3ERO, 4TO
+>     * **SECCIONES:** A, B
+>   * Si dicta **dos o más materias**, el sistema las une automáticamente en la misma fila separadas por una barra (**" / "**) e identificando a qué materia pertenece cada grupo de años y secciones para que no exista ninguna confusión al leer el RAC:
+>     * **ESPECIALIDAD QUE IMPARTE EL DOCENTE:** MATEMÁTICA / FÍSICA
+>     * **AÑO:** MATEMÁTICA: 1ERO, 2DO, 3ERO, 4TO / FÍSICA: 3ERO, 4TO, 5TO
+>     * **SECCIONES:** MATEMÁTICA: A, B / FÍSICA: A
+>   * Además, internamente el expediente guarda los renglones por separado, de modo que si el director vuelve a darle **Editar** otro día, verá sus renglones tal cual los dejó para modificarlos o quitar alguno con un clic.
+> 
+> ---
+> 
+> ### 2. ¿Cómo funcionará la etiqueta de pendiente en la tabla de personal de la escuela?
+> 
+> Actualmente, en la tabla **Personal Registrado** de cada plantel ([personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js#L2371-L2407)), debajo del nombre de cada trabajador ya existe una franja horizontal donde se muestra su cargo y pequeñas etiquetas de colores. Ahí mismo funcionará así:
+> 
+> * **Solo aplica a quienes dan clases:** El sistema revisa únicamente a los trabajadores que tienen **Atiende Matrícula = SÍ** (ignora por completo a obreros, administrativos sin aula y directivos que no atienden matrícula).
+> * **Cuando aún le falta el dato:** Debajo del nombre del docente aparece una pequeña etiqueta visible en color ámbar/naranja que dice **"⚠️ Pendiente detalle pedagógico"**. Además, arriba del listado el director verá un contador rápido (por ejemplo: *"Docentes frente a alumnos pendientes por completar: 3 de 15"*).
+> * **Cuando el director lo completa y guarda:** Apenas pulsa el botón de editar (lápiz azul), llena el grado/año/período y sección, y guarda al empleado, la etiqueta naranja desaparece al instante y pasa a verde (**"✅ Detalle pedagógico completo"**), sin gastar lecturas adicionales en la base de datos.
+> 
+> ---
+> 
+> ¿Te parece acertada esta solución para ambos puntos? Si estás de acuerdo, indícamelo para comenzar de inmediato con la implementación.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Perfecto. Comiemza el plan. Pero no lo subas a Firebase, primero quiero probarlo en local
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya integré en la estructura visual de la ficha del trabajador los paneles dinámicos de Inicial/Primaria, Media (con soporte multi-asignatura) y Especial/Adultos junto con la barra de progreso superior; ahora voy a conectar toda la lógica de validación, guardado, edición y etiquetas de pendiente en el módulo de personal.
+> 
+> Ya conecté toda la lógica de validación, guardado, edición multi-asignatura y las etiquetas de pendiente en la tabla de personal del plantel; ahora voy a incorporar las siete nuevas columnas pedagógicas en los descargables Excel tanto del plantel como de la vista administrativa.
+> 
+> Ya quedaron integradas las siete columnas exactas en bloque continuo dentro de los descargables Excel tanto del plantel como del panel administrativo; ahora voy a verificar la compilación y levantar el servidor local para tus pruebas.
+> 
+> Listo. Ya quedó implementado todo el plan en tu entorno local (**sin subir nada a Firebase**) y el servidor de pruebas ya está activo en http://localhost:5174/ para que puedas revisarlo cómodamente.
+> 
+> ### Resumen de lo implementado
+> 
+> 1. **Despliegue automático en la ficha del trabajador ([index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js)):**
+>    * Al marcar **Atiende Matrícula = SÍ**, dentro del mismo recuadro verde se despliegan las casillas según la etapa del plantel o del docente:
+>      * **Inicial y Primaria:** selector de **Grado que imparte el docente** (Maternal, niveles de Preescolar, 1.º a 6.º grado, Especialistas, Multigrado u Otro) y campo de **Sección** con botones rápidos (A, B, C, D, Única).
+>      * **Media General y Técnica (soporte multi-asignatura):** renglones con **Especialidad que imparte el docente**, botones rápidos para marcar varios **Años** (1.º a 6.º) y **Secciones**, más el botón **➕ Agregar otra asignatura** para los profesores que dictan distintas materias en distintos años (por ejemplo, Matemática y Física, o varias áreas de Sociales).
+>      * **Especial / Jóvenes y Adultos:** renglones con **Materia que imparte o Especialidad** y **Periodo o Grupo** (con accesos rápidos de Período I al VI para Adultos o grupos/talleres para Especial), también con botón para agregar otra materia o taller si aplica.
+>      * **Complejos Educativos (niveles combinados):** selector rápido para elegir si ese docente da clases en *Inicial y Primaria* o en *Media General y Técnica*, evitando cruces de columnas.
+>    * Si **Atiende Matrícula = NO** (o en sedes de Planta Central en [main.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/main.js)), todo el bloque pedagógico y sus barras se mantienen ocultos.
+> 
+> 2. **Etiqueta de pendiente y barra de progreso en la tabla de la escuela ([personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js)):**
+>    * Debajo del nombre de cada docente con **Atiende Matrícula = SÍ** aparece la etiqueta naranja **⚠️ Pendiente detalle pedagógico**, que cambia automáticamente a verde (**✅ Detalle pedagógico completo**) apenas se actualiza y guarda.
+>    * Arriba de la tabla aparece el contador de avance del plantel junto con el botón rápido **⚠️ Ver solo pendientes** para filtrar en un clic únicamente a los docentes que faltan por completar.
+> 
+> 3. **Las 7 nuevas columnas continuas en los descargables Excel ([admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js) y [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js)):**
+>    * Conservando intactas todas las columnas actuales, justo después del bloque pedagógico se agregaron seguidas: **GRADO QUE IMPARTE EL DOCENTE**, **SECCIÓN**, **ESPECIALIDAD QUE IMPARTE EL DOCENTE**, **AÑO**, **SECCIONES**, **MATERIA QUE IMPARTE O ESPECIALIDAD** y **PERIODO O GRUPO** (unificando ordenadamente con barra separadora cuando un docente de Media o Adultos dicta varias materias, sin duplicar su fila en la nómina).
+> 
+> Puedes ingresar a http://localhost:5174/ para hacer tus pruebas. ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Ok vamo a conversar algo. Revisa en la base de datos: el detalle pedagógico del registro 12345678
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya revisé directamente en la base de datos el expediente de prueba con cédula **12345678** (*Sistema Gestión Humana*, en la *Escuela Piloto de Pruebas SGH*, actualizado hace unos minutos) y su detalle pedagógico quedó guardado así:
+> 
+> * **Atiende Matrícula:** SÍ
+> * **Nivel / Modalidad:** MEDIA GENERAL - MEDIA TECNICA
+> * **Etapa pedagógica registrada:** MEDIA
+> * **Carga horaria:** 40 horas según recibo (36 académicas y 4 administrativas, 0 por programar)
+> 
+> ### Renglones individuales guardados en su expediente
+> 1. **Primera asignatura:** **MATEMATICAS** — Años: **1ERO, 2DO, 3ERO** — Secciones: **A**
+> 2. **Segunda asignatura:** **FISICA** — Años: **3ERO, 4TO, 5TO** — Secciones: **A, B**
+> 
+> ### Valores consolidados para las 7 columnas del RAC
+> * **GRADO QUE IMPARTE EL DOCENTE:** *(en blanco)*
+> * **SECCIÓN:** *(en blanco)*
+> * **ESPECIALIDAD QUE IMPARTE EL DOCENTE:** MATEMATICAS / FISICA *(también sincronizado en Especialidad que Imparte)*
+> * **AÑO:** MATEMATICAS: 1ERO, 2DO, 3ERO / FISICA: 3ERO, 4TO, 5TO
+> * **SECCIONES:** MATEMATICAS: A / FISICA: A, B
+> * **MATERIA QUE IMPARTE O ESPECIALIDAD:** *(en blanco)*
+> * **PERIODO O GRUPO:** *(en blanco)*
+> 
+> Cuéntame qué detalle observaste o sobre qué punto quieres que conversemos.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Bueno por ahora nada. vamos con detalles visuales. Donde dice Toque rápido o Rápido que no se vean barras sino botones cuadrados al lado de cada palabra Toque rápido o Rápido
+> [Archivos adjuntos en el mensaje: 1]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya corregí ese estilo en [style.css](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/style.css), [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js).
+> 
+> Los botones heredaban una regla general que los estiraba al ancho completo como barras; ahora quedaron como **botones cuadrados y compactos en una sola fila horizontal**, justo al lado de las etiquetas **Toque rápido:** y **Rápido:** (y lo mismo para los botones de años y de agregar o quitar asignaturas, sin sombras azules anchas).
+> 
+> La pestaña local en http://localhost:5174/ ya se recargó automáticamente con el cambio. ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Me gustó muchísimo lo de Detalle pedagógico completo o incompleto. y me gustaria que apareciera un mensaje similar pero en relación a bienestar social: Tallas, Actividades Deportivas y Culturales, Vivienda, Salud "Datos Bienestar Social"
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya incorporé en la pantalla la nueva barra de avance y los estilos compactos para Datos Bienestar Social; ahora voy a programar la evaluación automática de tallas, actividades deportivas y culturales, vivienda y salud junto con su etiqueta por trabajador y su filtro rápido.
+> 
+> Ya quedó integrada la validación automática de Datos Bienestar Social (Tallas, Actividades Deportivas y Culturales, Vivienda y Salud) con su etiqueta individual y su barra de filtrado rápido; ahora voy a verificar la compilación y la recarga en tu servidor local.
+> 
+> Listo. Ya quedó incorporado exactamente con el mismo estilo visual en [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html), [personalWizard.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/personalWizard.js), [main.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/main.js) y [style.css](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/style.css), y tu pestaña local en http://localhost:5174/ ya se actualizó automáticamente.
+> 
+> ### Cómo funciona ahora para todo el personal (docentes, administrativos y obreros)
+> 
+> * **Etiqueta debajo del nombre de cada trabajador:**
+>   * Evalúa los cuatro bloques de **Datos Bienestar Social**: **Tallas** (camisa, pantalón y zapato), **Actividades Deportivas y Culturales**, **Vivienda** (tipo, condición y material) y **Salud** (discapacidad).
+>   * Si falta cualquiera de esos datos, muestra la etiqueta naranja **⚠️ Datos Bienestar Social incompleto** (y al pasar el cursor encima te dice exactamente qué rubro falta, por ejemplo Tallas o Vivienda).
+>   * Cuando los cuatro rubros están llenos, muestra en verde **✅ Datos Bienestar Social completo**.
+>   * *(Además unifiqué el texto de la etiqueta pedagógica a **⚠️ Detalle pedagógico incompleto** y **✅ Detalle pedagógico completo** para que ambas parejas guarden total armonía).*
+> * **Barra de avance y filtro de un clic arriba de la tabla:**
+>   * Muestra cuántos funcionarios del plantel tienen pendiente completar Bienestar Social (o el aviso en verde al llegar al 100 %) e incluye el botón rápido **⚠️ Ver incompletos Bienestar** para filtrarlos al instante.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, satisfactorios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo de cierre completado satisfactoriamente: versión incrementada a v2.38.17 en webapp/package.json y webapp/index.html, documentación técnica actualizada en bitacora.md y versiones.md, historial cronológico íntegro respaldado en conversaciones.md, compilación verificada y respaldo subido al repositorio remoto en GitHub (origin/main). El entorno de producción en Firebase Hosting permanece sin modificar hasta que indiques el momento de publicar la nueva versión.

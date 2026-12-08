@@ -2140,6 +2140,18 @@ window.limpiarFiltrosPersonal = function() {
   if (buscador) buscador.value = '';
   if (bannerFiltro) bannerFiltro.style.display = 'none';
   if (btnResetSit) btnResetSit.style.display = 'none';
+  window._filtroSoloPendientesRac = false;
+  window._filtroSoloPendientesBienestar = false;
+  const btnPendRac = document.getElementById('btn-filtrar-pendientes-rac');
+  if (btnPendRac && btnPendRac.textContent.includes('Ver todos')) {
+    const pendRows = tbody ? tbody.querySelectorAll('tr[data-pendiente-rac="true"]').length : 0;
+    btnPendRac.textContent = pendRows > 0 ? `⚠️ Ver solo pendientes (${pendRows})` : '⚠️ Ver solo pendientes';
+  }
+  const btnPendBien = document.getElementById('btn-filtrar-pendientes-bienestar');
+  if (btnPendBien && btnPendBien.textContent.includes('Ver todos')) {
+    const pendBienRows = tbody ? tbody.querySelectorAll('tr[data-pendiente-bienestar="true"]').length : 0;
+    btnPendBien.textContent = pendBienRows > 0 ? `⚠️ Ver incompletos Bienestar (${pendBienRows})` : '⚠️ Ver pendientes Bienestar';
+  }
 
   if (!tbody) return;
   const noMatch = tbody.querySelector('#row-no-matches');
@@ -2782,6 +2794,8 @@ async function mostrarCandado(codigoDEA, dataParcial) {
             #btn-incorporar-traslado { display: none !important; }
             #seccion-asistencia { display: none !important; }
             #seccion-cuadratura { display: none !important; }
+            #container-detalle-pedagogico-rac { display: none !important; }
+            #banner-progreso-pedagogico-rac { display: none !important; }
             #container-carga-horaria-academica { display: none !important; }
             #container-oficina { display: block !important; }
             #container-cargo-planta { display: block !important; }
@@ -2949,6 +2963,8 @@ async function mostrarCandado(codigoDEA, dataParcial) {
                     #btn-incorporar-traslado { display: none !important; }
                     #seccion-asistencia { display: none !important; }
                     #seccion-cuadratura { display: none !important; }
+            #container-detalle-pedagogico-rac { display: none !important; }
+            #banner-progreso-pedagogico-rac { display: none !important; }
                     #container-carga-horaria-academica { display: none !important; }
                     #container-oficina { display: block !important; }
                     #container-cargo-planta { display: block !important; }

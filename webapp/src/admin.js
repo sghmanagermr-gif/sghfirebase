@@ -3,7 +3,7 @@ import { doc, getDoc, getDocFromServer, setDoc, updateDoc, collection, query, wh
 import * as XLSX from 'xlsx';
 import { showToast, showAlert } from './uiUtils.js';
 import { getMunicipios, getParroquias, normalizarMunicipio, getVariantesMunicipio } from './geografia.js';
-import { sonTurnosCoincidentes } from './personalWizard.js';
+import { sonTurnosCoincidentes, obtenerColumnasExcelRacPedagogico } from './personalWizard.js';
 
 function normTextoAlerta(valor) {
   return String(valor || '')
@@ -7394,6 +7394,7 @@ export function initAdminDashboard(dbInstance, user) {
           'Atiende Matrícula': emp['atiende-matricula'] || emp['ATIENDE MATRICUAL'] || '',
           'Nivel / Modalidad': emp['nivel-modalidad'] || emp['NIVEL O MODALIDAD'] || '',
           'Especialidad que Imparte': emp['especialidad-imparte'] || emp['ESPECIALIDAD QUE IMPARTE EL DOCENTE'] || '',
+          ...obtenerColumnasExcelRacPedagogico(emp),
 
           // 6. Situación Laboral
           'Situación Laboral': emp['situacion-laboral'] || emp['SITUACIÓN DEL TRABAJADOR'] || '',

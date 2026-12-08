@@ -511,3 +511,60 @@ html, body {
     width: 100% !important;
   }
 }
+
+/* Botones compactos en línea del módulo Detalle Pedagógico RAC y Bienestar Social (evitar barras de ancho completo) */
+#container-detalle-pedagogico-rac button,
+#banner-progreso-pedagogico-rac button,
+#banner-progreso-bienestar-social button {
+  width: auto !important;
+  box-shadow: none !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+}
+
+#container-detalle-pedagogico-rac .rac-quick-chip {
+  width: auto !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 8px !important;
+  border-radius: 5px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #334155 !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+}
+
+#container-detalle-pedagogico-rac .rac-quick-chip:hover {
+  background: #dcfce7 !important;
+  border-color: #16a34a !important;
+  color: #14532d !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#container-detalle-pedagogico-rac .chip-anio-media {
+  width: auto !important;
+  min-width: 48px !important;
+  height: 32px !important;
+  padding: 0 10px !important;
+  border-radius: 6px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+}
+
+#container-detalle-pedagogico-rac .chip-anio-media:hover {
+  border-color: #16a34a !important;
+  box-shadow: none !important;
+  transform: none !important;
+}

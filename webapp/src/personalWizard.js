@@ -1009,6 +1009,8 @@ export function limpiarFormularioPersonal(scrollBackToTable = false) {
     const containerCuad = document.getElementById('container-btn-cuadratura');
     if (containerCuad) containerCuad.style.display = 'none';
 
+    limpiarCamposPedagogicosRacUI();
+
     const selPertEstMun = document.getElementById('wp-pertenece-estructura-municipal');
     if (selPertEstMun) {
         selPertEstMun.value = 'NO';
@@ -1459,6 +1461,7 @@ export function cargarEmpleadoEnFormulario(data, docId) {
 
         setVal('wp-nivel-modalidad', data['nivel-modalidad'] || '');
         setVal('wp-especialidad-imparte', data['especialidad-imparte'] || '');
+        cargarDatosPedagogicosRacEnFormulario(data);
 
         // Carga horaria fiel a la base de datos
         const rawHAdmin = data['horas-administrativas'];
@@ -1494,18 +1497,18 @@ export function cargarEmpleadoEnFormulario(data, docId) {
         setVal('wp-descripcion-situacion', data['descripcion-situacion'] || '');
         setVal('wp-observaciones', data.observaciones || data.observacion || '');
 
-        // 4. Bienestar Social
-        setVal('wp-talla-camisa', data['talla-camisa'] || '');
-        setVal('wp-talla-pantalon', data['talla-pantalon'] || '');
-        setVal('wp-talla-zapato', data['talla-zapato'] || '');
-        setVal('wp-actividad-deportiva', data['actividad-deportiva'] || '');
-        setVal('wp-actividad-cultural', data['actividad-cultural'] || '');
-        setVal('wp-tipo-vivienda', data['tipo-vivienda'] || '');
-        setVal('wp-condicion-vivienda', data['condicion-vivienda'] || '');
-        setVal('wp-tipo-material', data['tipo-material'] || '');
-        setVal('wp-discapacidad', data.discapacidad || 'NO');
-        setVal('wp-tipo-enfermedad', data['tipo-enfermedad'] || '');
-        setVal('wp-medicamento', data.medicamento || '');
+        // 4. Bienestar Social (soportando alias históricos)
+        setVal('wp-talla-camisa', data['talla-camisa'] || data.talla_camisa || data['TALLA DE CAMISA'] || '');
+        setVal('wp-talla-pantalon', data['talla-pantalon'] || data.talla_pantalon || data['TALLA DE PANTALÓN'] || data['TALLA DE PANTALON'] || '');
+        setVal('wp-talla-zapato', data['talla-zapato'] || data.talla_zapato || data['TALLA DE ZAPATO'] || '');
+        setVal('wp-actividad-deportiva', data['actividad-deportiva'] || data.actividad_deportiva || data['ACTIVIDAD DEPORTIVA'] || '');
+        setVal('wp-actividad-cultural', data['actividad-cultural'] || data.actividad_cultural || data['ACTIVIDAD CULTURAL'] || '');
+        setVal('wp-tipo-vivienda', data['tipo-vivienda'] || data.tipo_vivienda || data['TIPO DE VIVIENDA'] || '');
+        setVal('wp-condicion-vivienda', data['condicion-vivienda'] || data.condicion_vivienda || data['CONDICIÓN DE VIVIENDA'] || data['CONDICION DE VIVIENDA'] || '');
+        setVal('wp-tipo-material', data['tipo-material'] || data['material-vivienda'] || data.tipo_material || data['TIPO DE MATERIAL'] || '');
+        setVal('wp-discapacidad', data.discapacidad || data['POSEE DISCAPACIDAD'] || 'NO');
+        setVal('wp-tipo-enfermedad', data['tipo-enfermedad'] || data['posee-enfermedad'] || data['TIPO DE ENFERMEDAD'] || '');
+        setVal('wp-medicamento', data.medicamento || data['requiere-medicamento'] || data['MEDICAMENTO'] || '');
 
         // 5. Punto y Círculo
         setVal('wp-ubch', data.ubch || '');
@@ -1830,8 +1833,12 @@ export function validarFormularioPersonal() {
 
     // Si atiende matrícula (sea docente, administrativo u obrero), se audita el bloque pedagógico
     if (atiendeMat === 'SI') {
+        sincronizarEspecialidadDesdePanelRac();
         campos.push({ id: 'wp-nivel-modalidad', nombre: 'Nivel / Modalidad' });
-        campos.push({ id: 'wp-especialidad-imparte', nombre: 'Especialidad Imparte' });
+        const etapaActivaVal = obtenerEtapaPedagogicaActivaRac();
+        if (etapaActivaVal === 'INICIAL_PRIMARIA') {
+            campos.push({ id: 'wp-especialidad-imparte', nombre: 'Especialidad Imparte' });
+        }
         campos.push({ id: 'wp-horas-recibo', nombre: 'Horas según Recibo de Pago' });
         campos.push({ id: 'wp-horas-academicas', nombre: 'Horas Académicas' });
     } else {
@@ -1909,6 +1916,9 @@ export function validarFormularioPersonal() {
             const elA = document.getElementById('wp-horas-academicas');
             if (elA) { elA.style.borderColor = '#dc2626'; elA.focus(); }
             showToast(`La suma de Horas Académicas (${hAcad} hrs) y Administrativas (${hAdmin} hrs) en este plantel no puede exceder las Horas según Recibo (${hRecibo} hrs).`, "warning");
+            return false;
+        }
+        if (!validarDetallePedagogicoRacUI()) {
             return false;
         }
     } else {
@@ -2041,7 +2051,8 @@ export async function guardarPersonalInline() {
         'turnos-atiende': document.getElementById('wp-turnos-atiende')?.value || '',
         'atiende-matricula': document.getElementById('wp-atiende-matricula')?.value || '',
         'nivel-modalidad': document.getElementById('wp-nivel-modalidad')?.value || '',
-        'especialidad-imparte': document.getElementById('wp-especialidad-imparte')?.value || '',
+        ...extraerPayloadPedagogicoRac(),
+        'especialidad-imparte': document.getElementById('wp-especialidad-imparte')?.value?.trim().toUpperCase() || '',
 
         'situacion-laboral': document.getElementById('wp-situacion-laboral')?.value || '',
         'descripcion-situacion': document.getElementById('wp-descripcion-situacion')?.value || '',
@@ -2252,6 +2263,9 @@ export async function guardarPersonalInline() {
             }
         }
 
+        // Invalidar caché de exportación Excel para reflejar cambios pedagógicos al instante
+        window._cacheExportPersonal = {};
+
         const mensajeExito = isTraslado
             ? "¡Funcionario incorporado al plantel exitosamente por traslado!"
             : (cedulaCambio
@@ -2404,6 +2418,44 @@ async function cargarPersonalExistente(codigoDEA) {
                 badgesWrap.appendChild(bOfi);
             }
 
+            const esPlantaFila = Boolean(
+                data.es_planta ||
+                String(codigoDEA || '').toUpperCase().startsWith('0012') ||
+                window.sgh_user_data?.rol === 'plantadmin' ||
+                window.currentPlantelInfo?.es_planta ||
+                window.currentPlantelInfo?.denominacion === 'SEDE ADMINISTRATIVA'
+            );
+            const estadoPedRac = esPlantaFila ? { requiere: false, completo: true, pendiente: false, resumen: '' } : evaluarEstadoPedagogicoRac(data);
+            tr.dataset.pendienteRac = estadoPedRac.pendiente ? 'true' : 'false';
+
+            if (estadoPedRac.requiere) {
+                const bPed = document.createElement('span');
+                if (estadoPedRac.pendiente) {
+                    bPed.style.cssText = 'font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; border: 1px solid #fcd34d; background: #fffbeb; color: #b45309;';
+                    bPed.textContent = '⚠️ Detalle pedagógico incompleto';
+                    bPed.title = 'Pulse el botón azul Editar para completar Grado, Año o Período y Sección que atiende este docente.';
+                } else {
+                    bPed.style.cssText = 'font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857;';
+                    bPed.textContent = '✅ Detalle pedagógico completo';
+                    if (estadoPedRac.resumen) bPed.title = estadoPedRac.resumen;
+                }
+                badgesWrap.appendChild(bPed);
+            }
+
+            const estadoBienestar = evaluarEstadoBienestarSocial(data);
+            tr.dataset.pendienteBienestar = estadoBienestar.pendiente ? 'true' : 'false';
+            const bBien = document.createElement('span');
+            if (estadoBienestar.pendiente) {
+                bBien.style.cssText = 'font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; border: 1px solid #fdba74; background: #fff7ed; color: #c2410c;';
+                bBien.textContent = '⚠️ Datos Bienestar Social incompleto';
+                bBien.title = `Falta completar: ${estadoBienestar.faltantes.join(', ')}`;
+            } else {
+                bBien.style.cssText = 'font-size: 0.72rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 5px; border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857;';
+                bBien.textContent = '✅ Datos Bienestar Social completo';
+                if (estadoBienestar.resumen) bBien.title = estadoBienestar.resumen;
+            }
+            badgesWrap.appendChild(bBien);
+
             tdNom.appendChild(badgesWrap);
 
             const tdTipo = document.createElement('td');
@@ -2475,6 +2527,8 @@ async function cargarPersonalExistente(codigoDEA) {
         if (typeof window.renderizarSituacionLaboralPersonal === 'function') {
             window.renderizarSituacionLaboralPersonal();
         }
+        actualizarBannerProgresoPedagogicoRac(window._personalPlantelData, codigoDEA);
+        actualizarBannerProgresoBienestarSocial(window._personalPlantelData);
 
     } catch (error) {
         console.error("Error cargando personal:", error);
@@ -2502,7 +2556,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const cargo = (row.dataset.cargo || '').toLowerCase();
                 const sit = (row.dataset.situacion || '').toLowerCase();
 
-                if (cedula.includes(searchTerm) || nombre.includes(searchTerm) || correo.includes(searchTerm) || cargo.includes(searchTerm) || sit.includes(searchTerm)) {
+                const pasaFiltroRac = !window._filtroSoloPendientesRac || row.dataset.pendienteRac === 'true';
+                const pasaFiltroBienestar = !window._filtroSoloPendientesBienestar || row.dataset.pendienteBienestar === 'true';
+                if (pasaFiltroRac && pasaFiltroBienestar && (cedula.includes(searchTerm) || nombre.includes(searchTerm) || correo.includes(searchTerm) || cargo.includes(searchTerm) || sit.includes(searchTerm))) {
                     row.style.display = '';
                     matchCount++;
                 } else {
@@ -2808,6 +2864,7 @@ export function onNivelModalidadChangeUI() {
     }
 
     calcularHorasUI(false);
+    actualizarPanelPedagogicoRacUI();
 }
 
 export function onAtiendeMatriculaChangeUI() {
@@ -2914,6 +2971,7 @@ export function toggleMatriculaUI() {
                 onNivelModalidadChangeUI();
             }
         }
+        actualizarPanelPedagogicoRacUI();
         calcularHorasUI(false);
     } else {
         if (card) {
@@ -2954,6 +3012,9 @@ export function toggleMatriculaUI() {
         if (hAcad) hAcad.value = '';
         const hProg = document.getElementById('wp-horas-por-programar');
         if (hProg) hProg.value = '';
+        limpiarCamposPedagogicosRacUI();
+        const contRac = document.getElementById('container-detalle-pedagogico-rac');
+        if (contRac) contRac.style.display = 'none';
 
         const hDefault = (tipoVal === 'ADMINISTRATIVO') ? '37.5' : '40';
         const hRecibo = document.getElementById('wp-horas-recibo');
@@ -2974,6 +3035,1097 @@ window.onNivelModalidadChangeUI = onNivelModalidadChangeUI;
 window.onAtiendeMatriculaChangeUI = onAtiendeMatriculaChangeUI;
 window.toggleMatriculaUI = toggleMatriculaUI;
 window.onEstructuraMunicipalChangeUI = onEstructuraMunicipalChangeUI;
+
+// ============================================================================
+// MÓDULO DE DETALLE DE FUNCIÓN PEDAGÓGICA PARA EL RAC (7 COLUMNAS OFICIALES)
+// ============================================================================
+
+const ANIOS_MEDIA_ORDEN = ['1ERO', '2DO', '3ERO', '4TO', '5TO', '6TO'];
+
+function clasificarNivelModalidadRac(nivelRaw) {
+    const n = String(nivelRaw || '').trim().toUpperCase();
+    if (!n) return 'SIN_NIVEL';
+    if (n.includes('ESPECIAL') || n.includes('ADULTO')) return 'ESPECIAL_ADULTO';
+    const tieneIP = n.includes('INICIAL') || n.includes('PRIMARIA');
+    const tieneMedia = n.includes('MEDIA');
+    if (tieneIP && tieneMedia) return 'COMPLEJO';
+    if (tieneIP) return 'INICIAL_PRIMARIA';
+    if (tieneMedia) return 'MEDIA';
+    return 'INICIAL_PRIMARIA';
+}
+
+export function obtenerEtapaPedagogicaActivaRac() {
+    const nivelSel = (document.getElementById('wp-nivel-modalidad')?.value || '').trim().toUpperCase();
+    const tipo = clasificarNivelModalidadRac(nivelSel);
+    if (tipo === 'COMPLEJO') {
+        const etapaElegida = (document.getElementById('wp-rac-etapa-activa')?.value || '').trim().toUpperCase();
+        return (etapaElegida === 'INICIAL_PRIMARIA' || etapaElegida === 'MEDIA') ? etapaElegida : '';
+    }
+    if (tipo === 'SIN_NIVEL') return '';
+    return tipo;
+}
+
+function pintarBotonesEtapaComplejo(etapaActiva) {
+    const btnIp = document.getElementById('btn-rac-etapa-ip');
+    const btnMed = document.getElementById('btn-rac-etapa-media');
+    const aplicar = (btn, activo) => {
+        if (!btn) return;
+        if (activo) {
+            btn.style.background = '#16a34a';
+            btn.style.color = '#ffffff';
+            btn.style.borderColor = '#15803d';
+            btn.style.boxShadow = '0 2px 8px rgba(22, 163, 74, 0.28)';
+        } else {
+            btn.style.background = '#f8fafc';
+            btn.style.color = '#334155';
+            btn.style.borderColor = '#cbd5e1';
+            btn.style.boxShadow = 'none';
+        }
+    };
+    aplicar(btnIp, etapaActiva === 'INICIAL_PRIMARIA');
+    aplicar(btnMed, etapaActiva === 'MEDIA');
+}
+
+export function seleccionarEtapaRacUI(etapa) {
+    const inp = document.getElementById('wp-rac-etapa-activa');
+    if (inp) inp.value = etapa;
+    const box = document.getElementById('rac-selector-etapa-complejo');
+    if (box) box.style.borderColor = '#bbf7d0';
+    const espInput = document.getElementById('wp-especialidad-imparte');
+    const hReciboInput = document.getElementById('wp-horas-recibo');
+    const hAcadInput = document.getElementById('wp-horas-academicas');
+    const tipoVal = (document.getElementById('wp-tipo-personal')?.value || '').toUpperCase();
+
+    if (etapa === 'INICIAL_PRIMARIA') {
+        if (espInput && !espInput.value) espInput.value = 'AULA INTEGRAL';
+        if (tipoVal === 'DOCENTE') {
+            if (hReciboInput && !hReciboInput.value) hReciboInput.value = '53.33';
+            if (hAcadInput && !hAcadInput.value) hAcadInput.value = '53.33';
+        }
+    } else if (etapa === 'MEDIA') {
+        if (espInput && espInput.value === 'AULA INTEGRAL') espInput.value = '';
+    }
+    pintarBotonesEtapaComplejo(etapa);
+    actualizarPanelPedagogicoRacUI();
+}
+
+export function onRacIpGradoChangeUI() {
+    const sel = document.getElementById('wp-rac-ip-grado');
+    const inpOtro = document.getElementById('wp-rac-ip-grado-otro');
+    if (sel) sel.style.borderColor = '';
+    if (!inpOtro) return;
+    if (sel?.value === 'OTRO') {
+        inpOtro.style.display = 'block';
+        inpOtro.focus();
+    } else {
+        inpOtro.style.display = 'none';
+        inpOtro.value = '';
+        inpOtro.style.borderColor = '';
+    }
+}
+
+function toggleTokenEnInputComa(inp, token) {
+    if (!inp) return;
+    inp.style.borderColor = '';
+    const actual = String(inp.value || '')
+        .toUpperCase()
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    if (token === 'UNICA' || token === 'GRUPO UNICO') {
+        inp.value = (actual.length === 1 && actual[0] === token) ? '' : token;
+        return;
+    }
+    const filtrado = actual.filter(x => x !== 'UNICA' && x !== 'ÚNICA' && x !== 'GRUPO UNICO');
+    const idx = filtrado.indexOf(token);
+    if (idx >= 0) filtrado.splice(idx, 1);
+    else filtrado.push(token);
+    inp.value = filtrado.join(', ');
+}
+
+export function toggleChipSeccionIp(token) {
+    const inp = document.getElementById('wp-rac-ip-seccion');
+    toggleTokenEnInputComa(inp, token);
+}
+
+function actualizarVisibilidadBotonesQuitar(contenedorId, selectorBtn) {
+    const cont = document.getElementById(contenedorId);
+    if (!cont) return;
+    const btns = cont.querySelectorAll(selectorBtn);
+    btns.forEach(b => {
+        b.style.display = btns.length > 1 ? 'inline-flex' : 'none';
+    });
+}
+
+export function agregarRenglonRacMediaUI(datos = null) {
+    const lista = document.getElementById('lista-renglones-rac-media');
+    if (!lista) return;
+
+    const row = document.createElement('div');
+    row.className = 'renglon-rac-media';
+    row.style.cssText = 'background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px; position: relative;';
+
+    const espInicial = String(datos?.especialidad || '').trim().toUpperCase();
+    const aniosIniciales = Array.isArray(datos?.anios) ? datos.anios.map(a => String(a).trim().toUpperCase()) : [];
+    const secInicial = String(datos?.secciones || '').trim().toUpperCase();
+
+    row.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+            <span class="titulo-renglon-media" style="font-size: 0.78rem; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 0.3px;">
+                📘 Asignatura / Especialidad
+            </span>
+            <button type="button" class="btn-quitar-renglon-media"
+                style="display: none; align-items: center; gap: 4px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+                ✕ Quitar asignatura
+            </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: start;">
+            <div>
+                <label class="form-label" style="font-size: 0.77rem; font-weight: 700; color: #14532d; text-transform: uppercase;">
+                    Especialidad que imparte el docente <span style="color: #dc2626;">*</span>
+                </label>
+                <input type="text" class="form-input rac-media-esp"
+                    style="background: #ffffff; text-transform: uppercase;"
+                    placeholder="Ej. MATEMÁTICA, FÍSICA, CASTELLANO..."
+                    value="${espInicial.replace(/"/g, '&quot;')}">
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 0.77rem; font-weight: 700; color: #14532d; text-transform: uppercase;">
+                    Año(s) que atiende <span style="color: #dc2626;">*</span>
+                </label>
+                <div class="rac-media-anios-wrap" style="display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px;">
+                    ${ANIOS_MEDIA_ORDEN.map(anio => {
+                        const act = aniosIniciales.includes(anio);
+                        return `<button type="button" class="chip-anio-media" data-anio="${anio}" data-activo="${act ? '1' : '0'}"
+                            style="padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.15s ease; border: 1.5px solid ${act ? '#16a34a' : '#cbd5e1'}; background: ${act ? '#dcfce7' : '#ffffff'}; color: ${act ? '#14532d' : '#475569'};">
+                            ${act ? '✓ ' : ''}${anio}
+                        </button>`;
+                    }).join('')}
+                </div>
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 0.77rem; font-weight: 700; color: #14532d; text-transform: uppercase;">
+                    Secciones <span style="color: #dc2626;">*</span>
+                </label>
+                <input type="text" class="form-input rac-media-sec"
+                    style="background: #ffffff; text-transform: uppercase;"
+                    placeholder="Ej. A, B, C o 1ERO A-B, 2DO A"
+                    value="${secInicial.replace(/"/g, '&quot;')}">
+                <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
+                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; margin-right: 2px;">Rápido:</span>
+                    ${['A', 'B', 'C', 'D', 'UNICA'].map(sec => `<button type="button" class="chip-sec-media rac-quick-chip" data-sec="${sec}"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${sec === 'UNICA' ? 'ÚNICA' : sec}</button>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+
+    const inpEsp = row.querySelector('.rac-media-esp');
+    const inpSec = row.querySelector('.rac-media-sec');
+    if (inpEsp) {
+        inpEsp.addEventListener('input', () => {
+            inpEsp.value = inpEsp.value.toUpperCase();
+            inpEsp.style.borderColor = '';
+            sincronizarEspecialidadDesdePanelRac();
+        });
+    }
+    if (inpSec) {
+        inpSec.addEventListener('input', () => {
+            inpSec.value = inpSec.value.toUpperCase();
+            inpSec.style.borderColor = '';
+        });
+    }
+
+    row.querySelectorAll('.chip-anio-media').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const act = btn.dataset.activo === '1' ? false : true;
+            btn.dataset.activo = act ? '1' : '0';
+            const anio = btn.dataset.anio;
+            btn.style.borderColor = act ? '#16a34a' : '#cbd5e1';
+            btn.style.background = act ? '#dcfce7' : '#ffffff';
+            btn.style.color = act ? '#14532d' : '#475569';
+            btn.textContent = `${act ? '✓ ' : ''}${anio}`;
+            const wrap = row.querySelector('.rac-media-anios-wrap');
+            if (wrap) wrap.style.outline = 'none';
+        });
+    });
+
+    row.querySelectorAll('.chip-sec-media').forEach(btn => {
+        btn.addEventListener('click', () => {
+            toggleTokenEnInputComa(inpSec, btn.dataset.sec);
+        });
+    });
+
+    const btnQuitar = row.querySelector('.btn-quitar-renglon-media');
+    if (btnQuitar) {
+        btnQuitar.addEventListener('click', () => {
+            row.remove();
+            renumerarRenglonesMedia();
+            actualizarVisibilidadBotonesQuitar('lista-renglones-rac-media', '.btn-quitar-renglon-media');
+            sincronizarEspecialidadDesdePanelRac();
+        });
+    }
+
+    lista.appendChild(row);
+    renumerarRenglonesMedia();
+    actualizarVisibilidadBotonesQuitar('lista-renglones-rac-media', '.btn-quitar-renglon-media');
+}
+
+function renumerarRenglonesMedia() {
+    const lista = document.getElementById('lista-renglones-rac-media');
+    if (!lista) return;
+    const rows = lista.querySelectorAll('.renglon-rac-media');
+    rows.forEach((r, idx) => {
+        const tit = r.querySelector('.titulo-renglon-media');
+        if (tit) {
+            tit.textContent = rows.length > 1
+                ? `📘 Asignatura #${idx + 1}`
+                : '📘 Asignatura / Especialidad';
+        }
+    });
+}
+
+export function agregarRenglonRacEaUI(datos = null) {
+    const lista = document.getElementById('lista-renglones-rac-ea');
+    if (!lista) return;
+
+    const nivelSel = (document.getElementById('wp-nivel-modalidad')?.value || '').trim().toUpperCase();
+    const esAdulto = nivelSel.includes('ADULTO');
+
+    const row = document.createElement('div');
+    row.className = 'renglon-rac-ea';
+    row.style.cssText = 'background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px; padding: 12px 14px; position: relative;';
+
+    const matInicial = String(datos?.materia || '').trim().toUpperCase();
+    const perInicial = String(datos?.periodo_grupo || '').trim().toUpperCase();
+
+    const chipsRapidos = esAdulto
+        ? ['PERIODO I', 'PERIODO II', 'PERIODO III', 'PERIODO IV', 'PERIODO V', 'PERIODO VI']
+        : ['GRUPO A', 'GRUPO B', 'GRUPO UNICO', 'TALLER LABORAL', 'ATENCION INTEGRAL'];
+
+    const phMateria = esAdulto
+        ? 'Ej. MATEMÁTICA, LENGUA, INGLÉS, EMPRENDIMIENTO...'
+        : 'Ej. MANIPULACIÓN DE ALIMENTOS, CONSTRUCCIÓN, AUTISMO, RETARDO...';
+    const phPeriodo = esAdulto
+        ? 'Ej. PERIODO I, PERIODO II (SECC. A)'
+        : 'Ej. GRUPO A, TALLER I, ATENCIÓN INDIVIDUAL';
+
+    row.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px;">
+            <span class="titulo-renglon-ea" style="font-size: 0.78rem; font-weight: 700; color: #1e40af; text-transform: uppercase; letter-spacing: 0.3px;">
+                📗 ${esAdulto ? 'Materia / Especialidad (Jóvenes y Adultos)' : 'Especialidad / Programa / Taller (Educación Especial)'}
+            </span>
+            <button type="button" class="btn-quitar-renglon-ea"
+                style="display: none; align-items: center; gap: 4px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; border-radius: 6px; padding: 3px 9px; font-size: 0.75rem; font-weight: 700; cursor: pointer;">
+                ✕ Quitar renglón
+            </button>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start;">
+            <div>
+                <label class="form-label" style="font-size: 0.77rem; font-weight: 700; color: #14532d; text-transform: uppercase;">
+                    Materia que imparte o Especialidad <span style="color: #dc2626;">*</span>
+                </label>
+                <input type="text" class="form-input rac-ea-mat"
+                    style="background: #ffffff; text-transform: uppercase;"
+                    placeholder="${phMateria}"
+                    value="${matInicial.replace(/"/g, '&quot;')}">
+            </div>
+            <div>
+                <label class="form-label" style="font-size: 0.77rem; font-weight: 700; color: #14532d; text-transform: uppercase;">
+                    Periodo o Grupo <span style="color: #dc2626;">*</span>
+                </label>
+                <input type="text" class="form-input rac-ea-per"
+                    style="background: #ffffff; text-transform: uppercase;"
+                    placeholder="${phPeriodo}"
+                    value="${perInicial.replace(/"/g, '&quot;')}">
+                <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
+                    <span style="font-size: 0.75rem; color: #64748b; font-weight: 600; margin-right: 2px;">Toque rápido:</span>
+                    ${chipsRapidos.map(ch => `<button type="button" class="chip-per-ea rac-quick-chip" data-chip="${ch}"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">${ch}</button>`).join('')}
+                </div>
+            </div>
+        </div>
+    `;
+
+    const inpMat = row.querySelector('.rac-ea-mat');
+    const inpPer = row.querySelector('.rac-ea-per');
+    if (inpMat) {
+        inpMat.addEventListener('input', () => {
+            inpMat.value = inpMat.value.toUpperCase();
+            inpMat.style.borderColor = '';
+            sincronizarEspecialidadDesdePanelRac();
+        });
+    }
+    if (inpPer) {
+        inpPer.addEventListener('input', () => {
+            inpPer.value = inpPer.value.toUpperCase();
+            inpPer.style.borderColor = '';
+        });
+    }
+
+    row.querySelectorAll('.chip-per-ea').forEach(btn => {
+        btn.addEventListener('click', () => {
+            toggleTokenEnInputComa(inpPer, btn.dataset.chip);
+        });
+    });
+
+    const btnQuitar = row.querySelector('.btn-quitar-renglon-ea');
+    if (btnQuitar) {
+        btnQuitar.addEventListener('click', () => {
+            row.remove();
+            actualizarVisibilidadBotonesQuitar('lista-renglones-rac-ea', '.btn-quitar-renglon-ea');
+            sincronizarEspecialidadDesdePanelRac();
+        });
+    }
+
+    lista.appendChild(row);
+    actualizarVisibilidadBotonesQuitar('lista-renglones-rac-ea', '.btn-quitar-renglon-ea');
+}
+
+export function actualizarPanelPedagogicoRacUI() {
+    const atiende = (document.getElementById('wp-atiende-matricula')?.value || 'NO').toUpperCase();
+    const contRac = document.getElementById('container-detalle-pedagogico-rac');
+    const cesp = document.getElementById('container-especialidad');
+    if (!contRac) return;
+
+    if (atiende !== 'SI') {
+        contRac.style.display = 'none';
+        return;
+    }
+
+    contRac.style.display = 'block';
+    const nivelSel = (document.getElementById('wp-nivel-modalidad')?.value || '').trim().toUpperCase();
+    const tipoNivel = clasificarNivelModalidadRac(nivelSel);
+
+    const avisoSinNivel = document.getElementById('rac-aviso-sin-nivel');
+    const selComplejo = document.getElementById('rac-selector-etapa-complejo');
+    const panelIp = document.getElementById('panel-rac-inicial-primaria');
+    const panelMedia = document.getElementById('panel-rac-media');
+    const panelEa = document.getElementById('panel-rac-esp-adulto');
+    const badge = document.getElementById('badge-etapa-rac-activa');
+
+    if (avisoSinNivel) avisoSinNivel.style.display = (tipoNivel === 'SIN_NIVEL') ? 'block' : 'none';
+    if (selComplejo) selComplejo.style.display = (tipoNivel === 'COMPLEJO') ? 'block' : 'none';
+
+    let etapaActiva = obtenerEtapaPedagogicaActivaRac();
+    if (tipoNivel === 'COMPLEJO') {
+        if (!etapaActiva) {
+            const espPrev = (document.getElementById('wp-especialidad-imparte')?.value || '').trim().toUpperCase();
+            if (espPrev === 'AULA INTEGRAL') {
+                etapaActiva = 'INICIAL_PRIMARIA';
+                const inpEtapa = document.getElementById('wp-rac-etapa-activa');
+                if (inpEtapa) inpEtapa.value = etapaActiva;
+            }
+        }
+        pintarBotonesEtapaComplejo(etapaActiva);
+    }
+
+    if (panelIp) panelIp.style.display = (etapaActiva === 'INICIAL_PRIMARIA') ? 'block' : 'none';
+    if (panelMedia) panelMedia.style.display = (etapaActiva === 'MEDIA') ? 'block' : 'none';
+    if (panelEa) panelEa.style.display = (etapaActiva === 'ESPECIAL_ADULTO') ? 'block' : 'none';
+
+    if (cesp) {
+        cesp.style.display = (etapaActiva === 'MEDIA' || etapaActiva === 'ESPECIAL_ADULTO') ? 'none' : 'block';
+    }
+
+    if (badge) {
+        if (etapaActiva === 'INICIAL_PRIMARIA') badge.textContent = 'Inicial y Primaria';
+        else if (etapaActiva === 'MEDIA') badge.textContent = 'Media General y Técnica';
+        else if (etapaActiva === 'ESPECIAL_ADULTO') badge.textContent = nivelSel.includes('ADULTO') ? 'Jóvenes y Adultos' : 'Educación Especial';
+        else if (tipoNivel === 'COMPLEJO') badge.textContent = 'Complejo Educativo (Elija etapa)';
+        else badge.textContent = 'Seleccione Nivel / Modalidad';
+    }
+
+    const espExistente = (document.getElementById('wp-especialidad-imparte')?.value || '').trim().toUpperCase();
+    if (etapaActiva === 'MEDIA') {
+        const listaM = document.getElementById('lista-renglones-rac-media');
+        if (listaM && listaM.children.length === 0) {
+            const espSug = (espExistente && espExistente !== 'AULA INTEGRAL') ? espExistente : '';
+            agregarRenglonRacMediaUI({ especialidad: espSug, anios: [], secciones: '' });
+        }
+    } else if (etapaActiva === 'ESPECIAL_ADULTO') {
+        const listaEa = document.getElementById('lista-renglones-rac-ea');
+        if (listaEa && listaEa.children.length === 0) {
+            const matSug = (espExistente && espExistente !== 'AULA INTEGRAL') ? espExistente : '';
+            agregarRenglonRacEaUI({ materia: matSug, periodo_grupo: '' });
+        }
+    }
+}
+
+export function limpiarCamposPedagogicosRacUI() {
+    const inpEtapa = document.getElementById('wp-rac-etapa-activa');
+    if (inpEtapa) inpEtapa.value = '';
+    pintarBotonesEtapaComplejo('');
+
+    const selGrado = document.getElementById('wp-rac-ip-grado');
+    if (selGrado) { selGrado.value = ''; selGrado.style.borderColor = ''; }
+    const inpGradoOtro = document.getElementById('wp-rac-ip-grado-otro');
+    if (inpGradoOtro) { inpGradoOtro.value = ''; inpGradoOtro.style.display = 'none'; inpGradoOtro.style.borderColor = ''; }
+    const inpSecIp = document.getElementById('wp-rac-ip-seccion');
+    if (inpSecIp) { inpSecIp.value = ''; inpSecIp.style.borderColor = ''; }
+
+    const listaM = document.getElementById('lista-renglones-rac-media');
+    if (listaM) listaM.innerHTML = '';
+    const listaEa = document.getElementById('lista-renglones-rac-ea');
+    if (listaEa) listaEa.innerHTML = '';
+}
+
+function cargarDatosPedagogicosRacEnFormulario(data) {
+    limpiarCamposPedagogicosRacUI();
+    if (!data) return;
+
+    const atiendeMat = String(data['atiende-matricula'] || '').toUpperCase();
+    if (atiendeMat !== 'SI') return;
+
+    const nivelSel = String(data['nivel-modalidad'] || '').trim().toUpperCase();
+    const tipoNivel = clasificarNivelModalidadRac(nivelSel);
+
+    // Determinar etapa guardada o inferirla de los datos previos
+    let etapa = String(data.rac_etapa_pedagogica || '').trim().toUpperCase();
+    if (!etapa) {
+        if (data.rac_ip_grado || data['GRADO QUE IMPARTE EL DOCENTE']) etapa = 'INICIAL_PRIMARIA';
+        else if (data.rac_media_anio || data['AÑO'] || (Array.isArray(data.rac_asignaciones_media) && data.rac_asignaciones_media.length > 0)) etapa = 'MEDIA';
+        else if (data.rac_ea_periodo_grupo || data['PERIODO O GRUPO'] || (Array.isArray(data.rac_asignaciones_esp_adulto) && data.rac_asignaciones_esp_adulto.length > 0)) etapa = 'ESPECIAL_ADULTO';
+        else if (tipoNivel !== 'COMPLEJO' && tipoNivel !== 'SIN_NIVEL') etapa = tipoNivel;
+    }
+
+    const inpEtapa = document.getElementById('wp-rac-etapa-activa');
+    if (inpEtapa && (etapa === 'INICIAL_PRIMARIA' || etapa === 'MEDIA')) {
+        inpEtapa.value = etapa;
+    }
+
+    // 1. Inicial y Primaria
+    const gradoGuardado = String(data.rac_ip_grado || data['GRADO QUE IMPARTE EL DOCENTE'] || '').trim().toUpperCase();
+    const secIpGuardada = String(data.rac_ip_seccion || data['SECCIÓN'] || '').trim().toUpperCase();
+    if (gradoGuardado) {
+        const selGrado = document.getElementById('wp-rac-ip-grado');
+        const inpOtro = document.getElementById('wp-rac-ip-grado-otro');
+        if (selGrado) {
+            const existeOpt = Array.from(selGrado.options).some(o => o.value === gradoGuardado);
+            if (existeOpt) {
+                selGrado.value = gradoGuardado;
+            } else {
+                selGrado.value = 'OTRO';
+                if (inpOtro) {
+                    inpOtro.style.display = 'block';
+                    inpOtro.value = gradoGuardado;
+                }
+            }
+        }
+    }
+    if (secIpGuardada) {
+        const inpSecIp = document.getElementById('wp-rac-ip-seccion');
+        if (inpSecIp) inpSecIp.value = secIpGuardada;
+    }
+
+    // 2. Media General y Técnica
+    const listaM = document.getElementById('lista-renglones-rac-media');
+    if (listaM) {
+        listaM.innerHTML = '';
+        if (Array.isArray(data.rac_asignaciones_media) && data.rac_asignaciones_media.length > 0) {
+            data.rac_asignaciones_media.forEach(item => agregarRenglonRacMediaUI(item));
+        } else {
+            const espM = String(data.rac_media_especialidad || data['ESPECIALIDAD QUE IMPARTE EL DOCENTE'] || (etapa === 'MEDIA' ? (data['especialidad-imparte'] || '') : '')).trim().toUpperCase();
+            const anioM = String(data.rac_media_anio || data['AÑO'] || '').trim().toUpperCase();
+            const secM = String(data.rac_media_secciones || data['SECCIONES'] || '').trim().toUpperCase();
+            if (espM || anioM || secM) {
+                const aniosArr = ANIOS_MEDIA_ORDEN.filter(a => anioM.includes(a));
+                agregarRenglonRacMediaUI({ especialidad: espM === 'AULA INTEGRAL' ? '' : espM, anios: aniosArr, secciones: secM });
+            }
+        }
+    }
+
+    // 3. Especial / Jóvenes y Adultos
+    const listaEa = document.getElementById('lista-renglones-rac-ea');
+    if (listaEa) {
+        listaEa.innerHTML = '';
+        if (Array.isArray(data.rac_asignaciones_esp_adulto) && data.rac_asignaciones_esp_adulto.length > 0) {
+            data.rac_asignaciones_esp_adulto.forEach(item => agregarRenglonRacEaUI(item));
+        } else {
+            const matEa = String(data.rac_ea_materia || data['MATERIA QUE IMPARTE O ESPECIALIDAD'] || (etapa === 'ESPECIAL_ADULTO' ? (data['especialidad-imparte'] || '') : '')).trim().toUpperCase();
+            const perEa = String(data.rac_ea_periodo_grupo || data['PERIODO O GRUPO'] || '').trim().toUpperCase();
+            if (matEa || perEa) {
+                agregarRenglonRacEaUI({ materia: matEa === 'AULA INTEGRAL' ? '' : matEa, periodo_grupo: perEa });
+            }
+        }
+    }
+
+    actualizarPanelPedagogicoRacUI();
+}
+
+function sincronizarEspecialidadDesdePanelRac() {
+    const atiende = (document.getElementById('wp-atiende-matricula')?.value || 'NO').toUpperCase();
+    if (atiende !== 'SI') return;
+    const etapa = obtenerEtapaPedagogicaActivaRac();
+    const inpEspGlobal = document.getElementById('wp-especialidad-imparte');
+    if (!inpEspGlobal) return;
+
+    if (etapa === 'MEDIA') {
+        const esps = Array.from(document.querySelectorAll('#lista-renglones-rac-media .rac-media-esp'))
+            .map(i => i.value.trim().toUpperCase())
+            .filter(Boolean);
+        if (esps.length > 0) inpEspGlobal.value = esps.join(' / ');
+    } else if (etapa === 'ESPECIAL_ADULTO') {
+        const mats = Array.from(document.querySelectorAll('#lista-renglones-rac-ea .rac-ea-mat'))
+            .map(i => i.value.trim().toUpperCase())
+            .filter(Boolean);
+        if (mats.length > 0) inpEspGlobal.value = mats.join(' / ');
+    }
+}
+
+function validarDetallePedagogicoRacUI() {
+    const atiende = (document.getElementById('wp-atiende-matricula')?.value || 'NO').toUpperCase();
+    if (atiende !== 'SI') return true;
+
+    const nivelSel = (document.getElementById('wp-nivel-modalidad')?.value || '').trim().toUpperCase();
+    const tipoNivel = clasificarNivelModalidadRac(nivelSel);
+    const etapa = obtenerEtapaPedagogicaActivaRac();
+
+    if (tipoNivel === 'COMPLEJO' && !etapa) {
+        const box = document.getElementById('rac-selector-etapa-complejo');
+        if (box) {
+            box.style.borderColor = '#dc2626';
+            box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        showToast('Por favor, seleccione en cuál etapa imparte clases el docente (Inicial/Primaria o Media).', 'warning');
+        return false;
+    }
+
+    if (etapa === 'INICIAL_PRIMARIA') {
+        const selGrado = document.getElementById('wp-rac-ip-grado');
+        const inpOtro = document.getElementById('wp-rac-ip-grado-otro');
+        const inpSec = document.getElementById('wp-rac-ip-seccion');
+
+        if (!selGrado || !selGrado.value) {
+            if (selGrado) {
+                selGrado.style.borderColor = '#dc2626';
+                selGrado.focus();
+                selGrado.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Por favor, seleccione el Grado que imparte el docente.', 'warning');
+            return false;
+        }
+        if (selGrado.value === 'OTRO' && (!inpOtro || !inpOtro.value.trim())) {
+            if (inpOtro) {
+                inpOtro.style.borderColor = '#dc2626';
+                inpOtro.focus();
+                inpOtro.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Por favor, especifique los grados que imparte el docente.', 'warning');
+            return false;
+        }
+        if (!inpSec || !inpSec.value.trim()) {
+            if (inpSec) {
+                inpSec.style.borderColor = '#dc2626';
+                inpSec.focus();
+                inpSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            showToast('Por favor, indique la Sección que atiende el docente.', 'warning');
+            return false;
+        }
+        return true;
+    }
+
+    if (etapa === 'MEDIA') {
+        const rows = Array.from(document.querySelectorAll('#lista-renglones-rac-media .renglon-rac-media'));
+        if (rows.length === 0) {
+            agregarRenglonRacMediaUI();
+            showToast('Por favor, complete la Especialidad, Año y Secciones que imparte el docente.', 'warning');
+            return false;
+        }
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const suf = rows.length > 1 ? ` (Asignatura #${i + 1})` : '';
+            const inpEsp = r.querySelector('.rac-media-esp');
+            const aniosAct = Array.from(r.querySelectorAll('.chip-anio-media')).filter(b => b.dataset.activo === '1');
+            const inpSec = r.querySelector('.rac-media-sec');
+
+            if (!inpEsp || !inpEsp.value.trim()) {
+                if (inpEsp) {
+                    inpEsp.style.borderColor = '#dc2626';
+                    inpEsp.focus();
+                    inpEsp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`Por favor, indique la Especialidad que imparte el docente${suf}.`, 'warning');
+                return false;
+            }
+            if (aniosAct.length === 0) {
+                const wrap = r.querySelector('.rac-media-anios-wrap');
+                if (wrap) {
+                    wrap.style.outline = '2px solid #dc2626';
+                    wrap.style.borderRadius = '6px';
+                    wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`Por favor, marque al menos un Año que atiende el docente${suf}.`, 'warning');
+                return false;
+            }
+            if (!inpSec || !inpSec.value.trim()) {
+                if (inpSec) {
+                    inpSec.style.borderColor = '#dc2626';
+                    inpSec.focus();
+                    inpSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`Por favor, indique las Secciones que atiende el docente${suf}.`, 'warning');
+                return false;
+            }
+        }
+        sincronizarEspecialidadDesdePanelRac();
+        return true;
+    }
+
+    if (etapa === 'ESPECIAL_ADULTO') {
+        const rows = Array.from(document.querySelectorAll('#lista-renglones-rac-ea .renglon-rac-ea'));
+        if (rows.length === 0) {
+            agregarRenglonRacEaUI();
+            showToast('Por favor, complete la Materia/Especialidad y el Período o Grupo.', 'warning');
+            return false;
+        }
+        for (let i = 0; i < rows.length; i++) {
+            const r = rows[i];
+            const suf = rows.length > 1 ? ` (Renglón #${i + 1})` : '';
+            const inpMat = r.querySelector('.rac-ea-mat');
+            const inpPer = r.querySelector('.rac-ea-per');
+
+            if (!inpMat || !inpMat.value.trim()) {
+                if (inpMat) {
+                    inpMat.style.borderColor = '#dc2626';
+                    inpMat.focus();
+                    inpMat.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`Por favor, indique la Materia que imparte o Especialidad${suf}.`, 'warning');
+                return false;
+            }
+            if (!inpPer || !inpPer.value.trim()) {
+                if (inpPer) {
+                    inpPer.style.borderColor = '#dc2626';
+                    inpPer.focus();
+                    inpPer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(`Por favor, indique el Período o Grupo que atiende${suf}.`, 'warning');
+                return false;
+            }
+        }
+        sincronizarEspecialidadDesdePanelRac();
+        return true;
+    }
+
+    return true;
+}
+
+function extraerPayloadPedagogicoRac() {
+    const vacio = {
+        rac_etapa_pedagogica: '',
+        rac_ip_grado: '',
+        rac_ip_seccion: '',
+        rac_media_especialidad: '',
+        rac_media_anio: '',
+        rac_media_secciones: '',
+        rac_asignaciones_media: [],
+        rac_ea_materia: '',
+        rac_ea_periodo_grupo: '',
+        rac_asignaciones_esp_adulto: []
+    };
+
+    const atiende = (document.getElementById('wp-atiende-matricula')?.value || 'NO').toUpperCase();
+    if (atiende !== 'SI') return vacio;
+
+    const etapa = obtenerEtapaPedagogicaActivaRac();
+    if (etapa === 'INICIAL_PRIMARIA') {
+        const selGrado = document.getElementById('wp-rac-ip-grado')?.value || '';
+        const gradoOtro = document.getElementById('wp-rac-ip-grado-otro')?.value || '';
+        const gradoFinal = (selGrado === 'OTRO' ? gradoOtro : selGrado).trim().toUpperCase();
+        const seccionFinal = (document.getElementById('wp-rac-ip-seccion')?.value || '').trim().toUpperCase();
+        return {
+            ...vacio,
+            rac_etapa_pedagogica: 'INICIAL_PRIMARIA',
+            rac_ip_grado: gradoFinal,
+            rac_ip_seccion: seccionFinal
+        };
+    }
+
+    if (etapa === 'MEDIA') {
+        const rows = Array.from(document.querySelectorAll('#lista-renglones-rac-media .renglon-rac-media'));
+        const items = rows.map(r => {
+            const especialidad = (r.querySelector('.rac-media-esp')?.value || '').trim().toUpperCase();
+            const anios = Array.from(r.querySelectorAll('.chip-anio-media'))
+                .filter(b => b.dataset.activo === '1')
+                .map(b => b.dataset.anio);
+            const secciones = (r.querySelector('.rac-media-sec')?.value || '').trim().toUpperCase();
+            return { especialidad, anios, secciones };
+        }).filter(it => it.especialidad || it.anios.length > 0 || it.secciones);
+
+        let espStr = '';
+        let anioStr = '';
+        let secStr = '';
+        if (items.length === 1) {
+            espStr = items[0].especialidad;
+            anioStr = items[0].anios.join(', ');
+            secStr = items[0].secciones;
+        } else if (items.length > 1) {
+            espStr = items.map(it => it.especialidad).join(' / ');
+            anioStr = items.map(it => `${it.especialidad}: ${it.anios.join(', ')}`).join(' / ');
+            secStr = items.map(it => `${it.especialidad}: ${it.secciones}`).join(' / ');
+        }
+
+        const inpEspGlobal = document.getElementById('wp-especialidad-imparte');
+        if (inpEspGlobal && espStr) inpEspGlobal.value = espStr;
+
+        return {
+            ...vacio,
+            rac_etapa_pedagogica: 'MEDIA',
+            rac_media_especialidad: espStr,
+            rac_media_anio: anioStr,
+            rac_media_secciones: secStr,
+            rac_asignaciones_media: items
+        };
+    }
+
+    if (etapa === 'ESPECIAL_ADULTO') {
+        const rows = Array.from(document.querySelectorAll('#lista-renglones-rac-ea .renglon-rac-ea'));
+        const items = rows.map(r => {
+            const materia = (r.querySelector('.rac-ea-mat')?.value || '').trim().toUpperCase();
+            const periodo_grupo = (r.querySelector('.rac-ea-per')?.value || '').trim().toUpperCase();
+            return { materia, periodo_grupo };
+        }).filter(it => it.materia || it.periodo_grupo);
+
+        let matStr = '';
+        let perStr = '';
+        if (items.length === 1) {
+            matStr = items[0].materia;
+            perStr = items[0].periodo_grupo;
+        } else if (items.length > 1) {
+            matStr = items.map(it => it.materia).join(' / ');
+            perStr = items.map(it => `${it.materia}: ${it.periodo_grupo}`).join(' / ');
+        }
+
+        const inpEspGlobal = document.getElementById('wp-especialidad-imparte');
+        if (inpEspGlobal && matStr) inpEspGlobal.value = matStr;
+
+        return {
+            ...vacio,
+            rac_etapa_pedagogica: 'ESPECIAL_ADULTO',
+            rac_ea_materia: matStr,
+            rac_ea_periodo_grupo: perStr,
+            rac_asignaciones_esp_adulto: items
+        };
+    }
+
+    return vacio;
+}
+
+export function evaluarEstadoPedagogicoRac(emp) {
+    const atiende = String(emp?.['atiende-matricula'] || emp?.['ATIENDE MATRICUAL'] || '').trim().toUpperCase();
+    if (atiende !== 'SI') {
+        return { requiere: false, completo: true, pendiente: false, resumen: '' };
+    }
+
+    const ipG = String(emp.rac_ip_grado || emp['GRADO QUE IMPARTE EL DOCENTE'] || '').trim();
+    const ipS = String(emp.rac_ip_seccion || emp['SECCIÓN'] || '').trim();
+    if (ipG && ipS) {
+        return { requiere: true, completo: true, pendiente: false, resumen: `${ipG} — SECC: ${ipS}` };
+    }
+
+    const mE = String(emp.rac_media_especialidad || emp['ESPECIALIDAD QUE IMPARTE EL DOCENTE'] || '').trim();
+    const mA = String(emp.rac_media_anio || emp['AÑO'] || '').trim();
+    const mS = String(emp.rac_media_secciones || emp['SECCIONES'] || '').trim();
+    if (mE && mA && mS) {
+        return { requiere: true, completo: true, pendiente: false, resumen: `${mE} | AÑOS: ${mA} | SECC: ${mS}` };
+    }
+
+    const eaM = String(emp.rac_ea_materia || emp['MATERIA QUE IMPARTE O ESPECIALIDAD'] || '').trim();
+    const eaP = String(emp.rac_ea_periodo_grupo || emp['PERIODO O GRUPO'] || '').trim();
+    if (eaM && eaP) {
+        return { requiere: true, completo: true, pendiente: false, resumen: `${eaM} — ${eaP}` };
+    }
+
+    return { requiere: true, completo: false, pendiente: true, resumen: '' };
+}
+
+function actualizarBannerProgresoPedagogicoRac(listaPersonal, codigoDEA) {
+    const banner = document.getElementById('banner-progreso-pedagogico-rac');
+    const texto = document.getElementById('texto-progreso-pedagogico-rac');
+    const btn = document.getElementById('btn-filtrar-pendientes-rac');
+    if (!banner || !texto) return;
+
+    const esPlanta = Boolean(
+        String(codigoDEA || '').toUpperCase().startsWith('0012') ||
+        window.sgh_user_data?.rol === 'plantadmin' ||
+        window.currentPlantelInfo?.es_planta ||
+        window.currentPlantelInfo?.denominacion === 'SEDE ADMINISTRATIVA'
+    );
+    if (esPlanta || !Array.isArray(listaPersonal) || listaPersonal.length === 0) {
+        banner.style.display = 'none';
+        window._filtroSoloPendientesRac = false;
+        return;
+    }
+
+    let totalFrenteAlumnos = 0;
+    let totalPendientes = 0;
+    listaPersonal.forEach(emp => {
+        const est = evaluarEstadoPedagogicoRac(emp);
+        if (est.requiere) {
+            totalFrenteAlumnos++;
+            if (est.pendiente) totalPendientes++;
+        }
+    });
+
+    if (totalFrenteAlumnos === 0) {
+        banner.style.display = 'none';
+        window._filtroSoloPendientesRac = false;
+        return;
+    }
+
+    banner.style.display = 'flex';
+    if (totalPendientes > 0) {
+        banner.style.background = '#fffbeb';
+        banner.style.border = '1px solid #fcd34d';
+        texto.style.color = '#92400e';
+        texto.innerHTML = `⚠️ <strong>Detalle Pedagógico RAC pendiente:</strong> faltan <strong>${totalPendientes}</strong> de <strong>${totalFrenteAlumnos}</strong> docentes frente a alumnos por completar su grado, año o período y sección.`;
+        if (btn) {
+            btn.style.display = 'inline-block';
+            btn.textContent = window._filtroSoloPendientesRac ? '✕ Ver todos los funcionarios' : `⚠️ Ver solo pendientes (${totalPendientes})`;
+        }
+        if (window._filtroSoloPendientesRac) {
+            aplicarFiltroTablaPendientesRac(true);
+        }
+    } else {
+        window._filtroSoloPendientesRac = false;
+        banner.style.background = '#ecfdf5';
+        banner.style.border = '1px solid #a7f3d0';
+        texto.style.color = '#065f46';
+        texto.innerHTML = `✅ <strong>Detalle Pedagógico RAC al 100%:</strong> todos los docentes frente a alumnos (<strong>${totalFrenteAlumnos} de ${totalFrenteAlumnos}</strong>) tienen su información pedagógica completa.`;
+        if (btn) btn.style.display = 'none';
+    }
+}
+
+function aplicarFiltroTablaPendientesRac(soloPendientes) {
+    const tbody = document.getElementById('tbody-personal-existente');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr').forEach(r => {
+        if (r.cells.length <= 1) return;
+        if (!soloPendientes) {
+            r.style.display = '';
+        } else {
+            r.style.display = (r.dataset.pendienteRac === 'true') ? '' : 'none';
+        }
+    });
+}
+
+export function toggleFiltroPendientesRac() {
+    window._filtroSoloPendientesRac = !window._filtroSoloPendientesRac;
+    if (window._filtroSoloPendientesRac) {
+        window._filtroSoloPendientesBienestar = false;
+    }
+    const btn = document.getElementById('btn-filtrar-pendientes-rac');
+    const bannerFiltro = document.getElementById('container-filtro-activo');
+    const textoFiltro = document.getElementById('texto-filtro-activo');
+
+    if (window._filtroSoloPendientesRac) {
+        aplicarFiltroTablaPendientesRac(true);
+        if (btn) btn.textContent = '✕ Ver todos los funcionarios';
+        if (bannerFiltro && textoFiltro) {
+            textoFiltro.textContent = '⚠️ Filtrado: Docentes con Detalle pedagógico incompleto';
+            bannerFiltro.style.display = 'flex';
+        }
+    } else {
+        if (window.limpiarFiltrosPersonal) window.limpiarFiltrosPersonal();
+        else aplicarFiltroTablaPendientesRac(false);
+    }
+    actualizarBannerProgresoPedagogicoRac(window._personalPlantelData || [], window.currentPlantelDEA);
+    actualizarBannerProgresoBienestarSocial(window._personalPlantelData || []);
+}
+
+export function evaluarEstadoBienestarSocial(emp) {
+    const esValorValido = (val, esTalla = false) => {
+        const s = String(val ?? '').trim().toUpperCase();
+        if (!s || s === '-' || s === 'PENDIENTE' || s === 'NULL' || s === 'UNDEFINED') return false;
+        if (esTalla && (s === '0' || s === 'N/A' || s === 'NA' || s === 'S/T' || s === 'SIN TALLA')) return false;
+        return true;
+    };
+
+    const camisa = emp?.['talla-camisa'] ?? emp?.talla_camisa ?? emp?.['TALLA DE CAMISA'] ?? '';
+    const pantalon = emp?.['talla-pantalon'] ?? emp?.talla_pantalon ?? emp?.['TALLA DE PANTALÓN'] ?? emp?.['TALLA DE PANTALON'] ?? '';
+    const zapato = emp?.['talla-zapato'] ?? emp?.talla_zapato ?? emp?.['TALLA DE ZAPATO'] ?? '';
+
+    const actDep = emp?.['actividad-deportiva'] ?? emp?.actividad_deportiva ?? emp?.['ACTIVIDAD DEPORTIVA'] ?? '';
+    const actCul = emp?.['actividad-cultural'] ?? emp?.actividad_cultural ?? emp?.['ACTIVIDAD CULTURAL'] ?? '';
+
+    const tipoViv = emp?.['tipo-vivienda'] ?? emp?.tipo_vivienda ?? emp?.['TIPO DE VIVIENDA'] ?? '';
+    const condViv = emp?.['condicion-vivienda'] ?? emp?.condicion_vivienda ?? emp?.['CONDICIÓN DE VIVIENDA'] ?? emp?.['CONDICION DE VIVIENDA'] ?? '';
+    const matViv = emp?.['tipo-material'] ?? emp?.['material-vivienda'] ?? emp?.tipo_material ?? emp?.['TIPO DE MATERIAL'] ?? '';
+
+    const discap = emp?.discapacidad ?? emp?.['POSEE DISCAPACIDAD'] ?? '';
+
+    const faltantes = [];
+    const tallasFaltan = [];
+    if (!esValorValido(camisa, true)) tallasFaltan.push('Camisa');
+    if (!esValorValido(pantalon, true)) tallasFaltan.push('Pantalón');
+    if (!esValorValido(zapato, true)) tallasFaltan.push('Zapato');
+    if (tallasFaltan.length > 0) faltantes.push(`Tallas (${tallasFaltan.join(', ')})`);
+
+    if (!esValorValido(actDep) || !esValorValido(actCul)) {
+        faltantes.push('Actividades Deportivas y Culturales');
+    }
+
+    if (!esValorValido(tipoViv) || !esValorValido(condViv) || !esValorValido(matViv)) {
+        faltantes.push('Vivienda');
+    }
+
+    if (!esValorValido(discap)) {
+        faltantes.push('Salud');
+    }
+
+    if (faltantes.length > 0) {
+        return { completo: false, pendiente: true, faltantes, resumen: '' };
+    }
+
+    return {
+        completo: true,
+        pendiente: false,
+        faltantes: [],
+        resumen: `Tallas: ${String(camisa).trim()}/${String(pantalon).trim()}/${String(zapato).trim()} | Vivienda: ${String(tipoViv).trim()} (${String(condViv).trim()})`
+    };
+}
+
+function aplicarFiltroTablaPendientesBienestar(soloPendientes) {
+    const tbody = document.getElementById('tbody-personal-existente');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr').forEach(r => {
+        if (r.cells.length <= 1) return;
+        if (!soloPendientes) {
+            r.style.display = '';
+        } else {
+            r.style.display = (r.dataset.pendienteBienestar === 'true') ? '' : 'none';
+        }
+    });
+}
+
+function actualizarBannerProgresoBienestarSocial(listaPersonal) {
+    const banner = document.getElementById('banner-progreso-bienestar-social');
+    const texto = document.getElementById('texto-progreso-bienestar-social');
+    const btn = document.getElementById('btn-filtrar-pendientes-bienestar');
+    if (!banner || !texto) return;
+
+    if (!Array.isArray(listaPersonal) || listaPersonal.length === 0) {
+        banner.style.display = 'none';
+        window._filtroSoloPendientesBienestar = false;
+        return;
+    }
+
+    let totalPersonal = 0;
+    let totalPendientes = 0;
+    listaPersonal.forEach(emp => {
+        const ced = String(emp?.['cedula-identidad'] || emp?.cedula || '').trim();
+        const nom = String(emp?.['nombre-apellido'] || emp?.nombres || emp?.nombre || '').trim();
+        if (!ced && !nom) return;
+        totalPersonal++;
+        const est = evaluarEstadoBienestarSocial(emp);
+        if (est.pendiente) totalPendientes++;
+    });
+
+    if (totalPersonal === 0) {
+        banner.style.display = 'none';
+        window._filtroSoloPendientesBienestar = false;
+        return;
+    }
+
+    banner.style.display = 'flex';
+    if (totalPendientes > 0) {
+        banner.style.background = '#fff7ed';
+        banner.style.border = '1px solid #fdba74';
+        texto.style.color = '#9a3412';
+        texto.innerHTML = `⚠️ <strong>Datos Bienestar Social incompletos:</strong> faltan <strong>${totalPendientes}</strong> de <strong>${totalPersonal}</strong> funcionarios por completar (Tallas, Actividades Deportivas y Culturales, Vivienda o Salud).`;
+        if (btn) {
+            btn.style.display = 'inline-block';
+            btn.textContent = window._filtroSoloPendientesBienestar ? '✕ Ver todos los funcionarios' : `⚠️ Ver incompletos Bienestar (${totalPendientes})`;
+        }
+        if (window._filtroSoloPendientesBienestar) {
+            aplicarFiltroTablaPendientesBienestar(true);
+        }
+    } else {
+        window._filtroSoloPendientesBienestar = false;
+        banner.style.background = '#ecfdf5';
+        banner.style.border = '1px solid #a7f3d0';
+        texto.style.color = '#065f46';
+        texto.innerHTML = `✅ <strong>Datos Bienestar Social al 100%:</strong> todos los funcionarios (<strong>${totalPersonal} de ${totalPersonal}</strong>) tienen completos sus datos de Tallas, Actividades Deportivas y Culturales, Vivienda y Salud.`;
+        if (btn) btn.style.display = 'none';
+    }
+}
+
+export function toggleFiltroPendientesBienestar() {
+    window._filtroSoloPendientesBienestar = !window._filtroSoloPendientesBienestar;
+    if (window._filtroSoloPendientesBienestar) {
+        window._filtroSoloPendientesRac = false;
+    }
+    const btn = document.getElementById('btn-filtrar-pendientes-bienestar');
+    const bannerFiltro = document.getElementById('container-filtro-activo');
+    const textoFiltro = document.getElementById('texto-filtro-activo');
+
+    if (window._filtroSoloPendientesBienestar) {
+        aplicarFiltroTablaPendientesBienestar(true);
+        if (btn) btn.textContent = '✕ Ver todos los funcionarios';
+        if (bannerFiltro && textoFiltro) {
+            textoFiltro.textContent = '⚠️ Filtrado: Funcionarios con Datos Bienestar Social incompleto';
+            bannerFiltro.style.display = 'flex';
+        }
+    } else {
+        if (window.limpiarFiltrosPersonal) window.limpiarFiltrosPersonal();
+        else aplicarFiltroTablaPendientesBienestar(false);
+    }
+    actualizarBannerProgresoPedagogicoRac(window._personalPlantelData || [], window.currentPlantelDEA);
+    actualizarBannerProgresoBienestarSocial(window._personalPlantelData || []);
+}
+
+export function obtenerColumnasExcelRacPedagogico(emp) {
+    const vacias = {
+        'GRADO QUE IMPARTE EL DOCENTE': '',
+        'SECCIÓN': '',
+        'ESPECIALIDAD QUE IMPARTE EL DOCENTE': '',
+        'AÑO': '',
+        'SECCIONES': '',
+        'MATERIA QUE IMPARTE O ESPECIALIDAD': '',
+        'PERIODO O GRUPO': ''
+    };
+    const atiende = String(emp?.['atiende-matricula'] || emp?.['ATIENDE MATRICUAL'] || '').trim().toUpperCase();
+    if (atiende !== 'SI') return vacias;
+
+    const ipGrado = String(emp.rac_ip_grado || emp['GRADO QUE IMPARTE EL DOCENTE'] || '').trim();
+    const ipSeccion = String(emp.rac_ip_seccion || emp['SECCIÓN'] || '').trim();
+    let mediaEsp = String(emp.rac_media_especialidad || emp['ESPECIALIDAD QUE IMPARTE EL DOCENTE'] || '').trim();
+    const mediaAnio = String(emp.rac_media_anio || emp['AÑO'] || '').trim();
+    const mediaSecc = String(emp.rac_media_secciones || emp['SECCIONES'] || '').trim();
+    let eaMat = String(emp.rac_ea_materia || emp['MATERIA QUE IMPARTE O ESPECIALIDAD'] || '').trim();
+    const eaPer = String(emp.rac_ea_periodo_grupo || emp['PERIODO O GRUPO'] || '').trim();
+
+    // Respaldo inteligente para registros previos aún no editados cuando el nivel/modalidad es puro
+    const etapa = String(emp.rac_etapa_pedagogica || '').trim().toUpperCase();
+    const nivRaw = String(emp['nivel-modalidad'] || emp['NIVEL O MODALIDAD'] || '').trim().toUpperCase();
+    const espLegado = String(emp['especialidad-imparte'] || '').trim();
+
+    if (!etapa && !ipGrado && !mediaAnio && !eaPer && espLegado && espLegado.toUpperCase() !== 'AULA INTEGRAL') {
+        const tipoNiv = clasificarNivelModalidadRac(nivRaw);
+        if (tipoNiv === 'MEDIA' && !mediaEsp) mediaEsp = espLegado;
+        else if (tipoNiv === 'ESPECIAL_ADULTO' && !eaMat) eaMat = espLegado;
+    }
+
+    return {
+        'GRADO QUE IMPARTE EL DOCENTE': ipGrado,
+        'SECCIÓN': ipSeccion,
+        'ESPECIALIDAD QUE IMPARTE EL DOCENTE': mediaEsp,
+        'AÑO': mediaAnio,
+        'SECCIONES': mediaSecc,
+        'MATERIA QUE IMPARTE O ESPECIALIDAD': eaMat,
+        'PERIODO O GRUPO': eaPer
+    };
+}
+
+window.seleccionarEtapaRacUI = seleccionarEtapaRacUI;
+window.onRacIpGradoChangeUI = onRacIpGradoChangeUI;
+window.toggleChipSeccionIp = toggleChipSeccionIp;
+window.agregarRenglonRacMediaUI = agregarRenglonRacMediaUI;
+window.agregarRenglonRacEaUI = agregarRenglonRacEaUI;
+window.toggleFiltroPendientesRac = toggleFiltroPendientesRac;
+window.toggleFiltroPendientesBienestar = toggleFiltroPendientesBienestar;
 window.validarHorasDocenteUI = function (forzar = false) {
     verificarTopeHorasDocente(forzar);
     if (forzar) {
@@ -3461,6 +4613,7 @@ export async function exportarNominaExcel() {
                 'Atiende Matrícula': emp['atiende-matricula'] || emp['ATIENDE MATRICUAL'] || '',
                 'Nivel / Modalidad': emp['nivel-modalidad'] || emp['NIVEL O MODALIDAD'] || '',
                 'Especialidad que Imparte': emp['especialidad-imparte'] || emp['ESPECIALIDAD QUE IMPARTE EL DOCENTE'] || '',
+                ...obtenerColumnasExcelRacPedagogico(emp),
 
                 // 6. Situación Laboral
                 'Situación Laboral': emp['situacion-laboral'] || emp['SITUACIÓN DEL TRABAJADOR'] || '',

@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SGH - v2.38.16</title>
+  <title>SGH - v2.38.17</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -147,7 +147,7 @@
           style="width: 110px; height: 110px; border-radius: 20px; object-fit: cover; box-shadow: 0 10px 25px rgba(0,0,0,0.2); margin-bottom: 18px;" />
         <h1
           style="color: var(--primary-color); margin-bottom: 5px; display: flex; align-items: baseline; justify-content: center; gap: 8px;">
-          SGH <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">v2.38.16</span></h1>
+          SGH <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">v2.38.17</span></h1>
         <p>Sistema de Gestión Humana - Estado Mérida</p>
         <form id="login-form">
           <input type="email" id="login-email" placeholder="Correo Electrónico" required autocomplete="email" />
@@ -274,7 +274,7 @@
     <section id="dashboard-view" class="view">
       <nav class="navbar">
         <div class="nav-brand">
-          <span style="color: var(--primary-color);">SGH</span> v2.38.16
+          <span style="color: var(--primary-color);">SGH</span> v2.38.17
         </div>
         <div class="nav-user">
           <span id="user-display-name" style="font-weight: 500;">Cargando...</span>
@@ -337,7 +337,7 @@
         <img src="/sgh-logo.png" alt="SGH Logo"
           style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" />
         <span style="color: var(--primary-color); font-weight: 700;">SGH</span> <span
-          style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">v2.38.16</span>
+          style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">v2.38.17</span>
       </div>
       <div class="nav-user" style="display: flex; gap: 10px; align-items: center;">
         <button id="btn-logout-lock" class="btn-icon"
@@ -1185,6 +1185,28 @@
         </div>
       </div>
 
+      <!-- BANNER PROGRESO DETALLE PEDAGÓGICO RAC -->
+      <div id="banner-progreso-pedagogico-rac"
+        style="display: none; align-items: center; justify-content: space-between; border-radius: 10px; padding: 11px 16px; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
+        <div id="texto-progreso-pedagogico-rac" style="font-size: 0.86rem; font-weight: 600; line-height: 1.4;"></div>
+        <button type="button" id="btn-filtrar-pendientes-rac"
+          onclick="if(window.toggleFiltroPendientesRac) window.toggleFiltroPendientesRac();"
+          style="display: none; width: auto; box-shadow: none; background: #ffffff; color: #b45309; border: 1px solid #fcd34d; font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;">
+          ⚠️ Ver solo pendientes
+        </button>
+      </div>
+
+      <!-- BANNER PROGRESO DATOS BIENESTAR SOCIAL -->
+      <div id="banner-progreso-bienestar-social"
+        style="display: none; align-items: center; justify-content: space-between; border-radius: 10px; padding: 11px 16px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+        <div id="texto-progreso-bienestar-social" style="font-size: 0.86rem; font-weight: 600; line-height: 1.4;"></div>
+        <button type="button" id="btn-filtrar-pendientes-bienestar"
+          onclick="if(window.toggleFiltroPendientesBienestar) window.toggleFiltroPendientesBienestar();"
+          style="display: none; width: auto; box-shadow: none; background: #ffffff; color: #b45309; border: 1px solid #fcd34d; font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 6px; cursor: pointer; white-space: nowrap;">
+          ⚠️ Ver pendientes Bienestar
+        </button>
+      </div>
+
       <div class="table-responsive-wrapper" style="max-height: 350px; overflow-y: auto; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; border-radius: 8px; width: 100%; max-width: 100%;">
         <table style="width: 100%; min-width: 650px; border-collapse: collapse; text-align: left;">
           <thead style="background-color: #f8fafc; position: sticky; top: 0; z-index: 1;">
@@ -1507,6 +1529,153 @@
                 <input type="text" id="wp-horas-por-programar" class="form-input"
                   style="background: #f8fafc; font-weight: 800; font-size: 1.05rem; color: #166534; cursor: not-allowed; border: 1.5px dashed #86efac; text-align: center; letter-spacing: 0.5px;"
                   readonly disabled value="0 hrs">
+              </div>
+            </div>
+
+            <!-- BLOQUE DINÁMICO: FUNCIÓN Y DETALLE PEDAGÓGICO RAC (SEGÚN NIVEL / MODALIDAD) -->
+            <div id="container-detalle-pedagogico-rac"
+              style="display: none; margin-top: 18px; padding-top: 16px; border-top: 1.5px dashed #86efac;">
+              <div
+                style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px; color: #14532d; font-weight: 700; font-size: 0.92rem;">
+                  <span>📚</span>
+                  <span>Detalle de Función Pedagógica para el RAC (Grado, Año, Período y Secciones)</span>
+                </div>
+                <span id="badge-etapa-rac-activa"
+                  style="font-size: 0.76rem; background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-weight: 700; border: 1px solid #86efac;">
+                  Según Nivel / Modalidad
+                </span>
+              </div>
+
+              <!-- Aviso cuando aún no se ha elegido Nivel / Modalidad -->
+              <div id="rac-aviso-sin-nivel"
+                style="display: none; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; padding: 10px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;">
+                ℹ️ Seleccione arriba el <strong>Nivel / Modalidad</strong> para desplegar las casillas pedagógicas correspondientes.
+              </div>
+
+              <!-- Selector rápido de etapa SOLO cuando el plantel combina Inicial/Primaria con Media (Complejos Educativos) -->
+              <div id="rac-selector-etapa-complejo"
+                style="display: none; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+                <label class="form-label" style="margin-bottom: 8px; color: #166534; font-weight: 700; font-size: 0.82rem;">
+                  ¿En cuál etapa imparte clases este docente dentro del Complejo Educativo? <span style="color: #dc2626;">*</span>
+                </label>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                  <button type="button" id="btn-rac-etapa-ip"
+                    onclick="if(window.seleccionarEtapaRacUI) window.seleccionarEtapaRacUI('INICIAL_PRIMARIA')"
+                    style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; font-size: 0.83rem; cursor: pointer; transition: all 0.15s ease;">
+                    🧒 Inicial y Primaria
+                  </button>
+                  <button type="button" id="btn-rac-etapa-media"
+                    onclick="if(window.seleccionarEtapaRacUI) window.seleccionarEtapaRacUI('MEDIA')"
+                    style="padding: 8px 16px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #334155; font-weight: 700; font-size: 0.83rem; cursor: pointer; transition: all 0.15s ease;">
+                    🎓 Media General y Técnica
+                  </button>
+                </div>
+                <input type="hidden" id="wp-rac-etapa-activa" value="">
+              </div>
+
+              <!-- 1. PANEL INICIAL Y PRIMARIA -->
+              <div id="panel-rac-inicial-primaria"
+                style="display: none; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 16px;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+                  <div>
+                    <label class="form-label"
+                      style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #14532d;">
+                      Grado que imparte el docente <span style="color: #dc2626;">*</span>
+                    </label>
+                    <select id="wp-rac-ip-grado" class="form-input" style="background: #ffffff;"
+                      onchange="if(window.onRacIpGradoChangeUI) window.onRacIpGradoChangeUI()">
+                      <option value="">Seleccione Grado o Etapa...</option>
+                      <optgroup label="Educación Inicial">
+                        <option value="MATERNAL">MATERNAL</option>
+                        <option value="PREESCOLAR - 1ER NIVEL">PREESCOLAR - 1ER NIVEL</option>
+                        <option value="PREESCOLAR - 2DO NIVEL">PREESCOLAR - 2DO NIVEL</option>
+                        <option value="PREESCOLAR - 3ER NIVEL">PREESCOLAR - 3ER NIVEL</option>
+                        <option value="PREESCOLAR (GRUPO MULTIEDAD / UNICO)">PREESCOLAR (GRUPO MULTIEDAD / ÚNICO)</option>
+                      </optgroup>
+                      <optgroup label="Educación Primaria">
+                        <option value="1ER GRADO">1ER GRADO</option>
+                        <option value="2DO GRADO">2DO GRADO</option>
+                        <option value="3ER GRADO">3ER GRADO</option>
+                        <option value="4TO GRADO">4TO GRADO</option>
+                        <option value="5TO GRADO">5TO GRADO</option>
+                        <option value="6TO GRADO">6TO GRADO</option>
+                      </optgroup>
+                      <optgroup label="Especialistas y Multigrado">
+                        <option value="1RO A 6TO GRADO">1RO A 6TO GRADO (ESPECIALISTA)</option>
+                        <option value="INICIAL A 6TO GRADO">INICIAL A 6TO GRADO (ESPECIALISTA)</option>
+                        <option value="MULTIGRADO (1RO A 3ER GRADO)">MULTIGRADO (1RO A 3ER GRADO)</option>
+                        <option value="MULTIGRADO (4TO A 6TO GRADO)">MULTIGRADO (4TO A 6TO GRADO)</option>
+                        <option value="MULTIGRADO (1RO A 6TO GRADO)">MULTIGRADO (1RO A 6TO GRADO)</option>
+                        <option value="OTRO">OTRO (ESPECIFICAR GRADOS)...</option>
+                      </optgroup>
+                    </select>
+                    <input type="text" id="wp-rac-ip-grado-otro" class="form-input"
+                      style="display: none; margin-top: 8px; background: #ffffff; text-transform: uppercase;"
+                      placeholder="Ej. 2DO Y 3ER GRADO"
+                      oninput="this.value = this.value.toUpperCase(); this.style.borderColor = '';">
+                  </div>
+
+                  <div>
+                    <label class="form-label"
+                      style="font-weight: 700; font-size: 0.8rem; text-transform: uppercase; color: #14532d;">
+                      Sección <span style="color: #dc2626;">*</span>
+                    </label>
+                    <input type="text" id="wp-rac-ip-seccion" class="form-input"
+                      style="background: #ffffff; text-transform: uppercase;"
+                      placeholder="Ej. A, B, ÚNICA o A, B, C"
+                      oninput="this.value = this.value.toUpperCase(); this.style.borderColor = '';">
+                    <div style="display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px;">
+                      <span style="font-size: 0.76rem; color: #64748b; font-weight: 600; margin-right: 2px;">Toque rápido:</span>
+                      <button type="button" class="rac-quick-chip" onclick="if(window.toggleChipSeccionIp) window.toggleChipSeccionIp('A')"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">A</button>
+                      <button type="button" class="rac-quick-chip" onclick="if(window.toggleChipSeccionIp) window.toggleChipSeccionIp('B')"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">B</button>
+                      <button type="button" class="rac-quick-chip" onclick="if(window.toggleChipSeccionIp) window.toggleChipSeccionIp('C')"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">C</button>
+                      <button type="button" class="rac-quick-chip" onclick="if(window.toggleChipSeccionIp) window.toggleChipSeccionIp('D')"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">D</button>
+                      <button type="button" class="rac-quick-chip" onclick="if(window.toggleChipSeccionIp) window.toggleChipSeccionIp('UNICA')"
+                        style="width: auto; min-width: 28px; height: 28px; padding: 0 8px; font-size: 0.75rem; font-weight: 700; border-radius: 5px; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; box-shadow: none; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">ÚNICA</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2. PANEL MEDIA GENERAL Y TÉCNICA (SOPORTA MÚLTIPLES ASIGNATURAS EN DISTINTOS AÑOS) -->
+              <div id="panel-rac-media"
+                style="display: none; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 16px;">
+                <div id="lista-renglones-rac-media" style="display: flex; flex-direction: column; gap: 12px;">
+                  <!-- Renglones generados dinámicamente -->
+                </div>
+                <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <button type="button" id="btn-agregar-asignatura-media"
+                    onclick="if(window.agregarRenglonRacMediaUI) window.agregarRenglonRacMediaUI()"
+                    style="background: #eff6ff; color: #1d4ed8; border: 1px dashed #60a5fa; padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    ➕ Agregar otra asignatura (si dicta varias materias)
+                  </button>
+                  <span style="font-size: 0.76rem; color: #64748b;">
+                    Si dicta distintas materias en distintos años, agregue un renglón por materia.
+                  </span>
+                </div>
+              </div>
+
+              <!-- 3. PANEL ESPECIAL / JÓVENES Y ADULTOS -->
+              <div id="panel-rac-esp-adulto"
+                style="display: none; background: #ffffff; border: 1px solid #bbf7d0; border-radius: 10px; padding: 14px 16px;">
+                <div id="lista-renglones-rac-ea" style="display: flex; flex-direction: column; gap: 12px;">
+                  <!-- Renglones generados dinámicamente -->
+                </div>
+                <div style="margin-top: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                  <button type="button" id="btn-agregar-asignatura-ea"
+                    onclick="if(window.agregarRenglonRacEaUI) window.agregarRenglonRacEaUI()"
+                    style="background: #eff6ff; color: #1d4ed8; border: 1px dashed #60a5fa; padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    ➕ Agregar otra materia / taller
+                  </button>
+                  <span style="font-size: 0.76rem; color: #64748b;">
+                    Indique la materia, especialidad o taller laboral y el período o grupo que atiende.
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -2317,7 +2486,7 @@
             <h1
               style="color: var(--primary-color); font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
               SGH Panel <span id="admin-header-version-badge"
-                style="font-size: 0.72rem; font-weight: 600; color: var(--primary-color); background: rgba(37,99,235,0.1); padding: 2px 6px; border-radius: 10px;">v2.38.16</span>
+                style="font-size: 0.72rem; font-weight: 600; color: var(--primary-color); background: rgba(37,99,235,0.1); padding: 2px 6px; border-radius: 10px;">v2.38.17</span>
             </h1>
           </div>
         </div>

@@ -5872,3 +5872,39 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
 - **Fecha:** 2026-12-02 ~08:55 (Hora Local Venezuela).
 - **Módulos:** Reportes Ejecutivos de Dotación (`nomina_acualizada/LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.md`).
 - **Resultados:** Se consolidó en formato jerárquico puro de viñetas (0 tablas) el inventario exhaustivo de las `615` instituciones con tallas pendientes (`4.969` cargos en los 23 municipios y Planta Central), discriminadas explícitamente en cada jurisdicción bajo las 5 categorías ministeriales (`NACIONAL: 351`, `ESTADAL: 262`, `MUNICIPAL: 1`, `SUBVENCIONADA: 1`, `PRIVADA: 0`). Aprobado explícitamente por el Super Administrador (*"Perfecto. así es como quiero el Listado."*).
+
+
+---
+
+### Hito: Reportes Institucionales (.docx, .xlsx), Completado de Nivel/Modalidad en Formato de Tallas y Auditoría de Ceses Pendientes Mérida
+- **Fecha:** 2026-12-02 al 2026-12-03 (Hora Local Venezuela).
+- **Módulos:** Automatización Documental y Cruces Analíticos Offline Zero-Cost (`nomina_acualizada/`, `consultas/`, `scratch/`).
+- **Acciones y Resultados:**
+  * **Conversión a Word y Exportación Maestra Excel:** Se generó `nomina_acualizada/LISTADO_PLANTELES_NO_SOLVENTES_TALLAS.docx` (818 párrafos estructurados en viñetas por dependencia) y se exportó `cargos_personal.json` a `nomina_acualizada/cargos_personal_2026-12-01.xlsx` (`28.795` cargos activos reales, 60 columnas, 0 vacíos territoriales), confirmando la trazabilidad del campo `dependencia` (`wp-dependencia` -> Columna U).
+  * **Inyección XML de Nivel y Modalidad en `FORMATO PARA TALLAS_ORIGINAL.xlsx`:** Mediante manipulación directa de `xl/worksheets/sheet1.xml` con `JSZip` (preservando 100% de estilos, combinaciones y `Hoja2`), se completaron `NIVEL` (`20.639` filas escolares) y `MODALIDAD` (`1.209` filas escolares) desde la colección `planteles`, dejando estrictamente en blanco los `212` registros de las 9 divisiones de Planta Central.
+  * **Cruce Integral y Detección de Incongruencias en `consultas/CESES_PENDIENTES_MERIDA.xlsx`:** Sobre `263` registros de ceses pendientes, se cruzaron activos (`cargos_personal`) e histórico de bajas (`personal_eliminado`), inyectando tras `ESTADO` las columnas `MUNICIPIO`, `INSTITUCIÓN` e `INCONGRUENCIA EN CÉDULA Y NOMBRES` con formato corporativo y autofiltro extendido (`A4:J267`): `189` funcionarios ubicados (`144` sin incongruencia, `4` con incongruencia de un dígito en cédula detectados por nombre completo, `6` con incongruencia sustancial/inversión de apellidos, `15` con incongruencia ortográfica y `20` con nombre parcial) y `74` identificados como no registrados en SGH Mérida.
+
+---
+
+### Hito: Módulo de Detalle de Función Pedagógica RAC (7 Columnas Oficiales), Soporte Multi-Asignatura e Indicadores de Completitud Pedagógica y de Bienestar Social (v2.38.17)
+- **Fecha:** 2026-12-08 ~17:06 (Hora Local Venezuela).
+- **Módulos:** Ficha de Personal, Tabla Escolar de Personal Registrado y Motor de Exportación Excel (`webapp/index.html`, `webapp/src/personalWizard.js`, `webapp/src/admin.js`, `webapp/src/main.js`, `webapp/src/style.css`, `webapp/package.json`).
+- **Decisiones Arquitectónicas y Lógicas Inyectadas:**
+  * **Transformación del Antiguo Espacio de Cuadratura en Detalle de Función Pedagógica RAC:**
+    - A partir de los lineamientos operativos del equipo estadal de RAC, se descartó definitivamente el término y botón oculto de *Cuadratura* (sin solicitar matrícula de estudiantes por sección) para implementar la captura directa de la función pedagógica del docente frente a alumnos al seleccionar `Atiende Matrícula = SÍ` dentro del recuadro verde `#container-carga-horaria`.
+    - Se programó `clasificarNivelModalidadRac`, `obtenerEtapaPedagogicaActivaRac` y `actualizarPanelPedagogicoRacUI` para adaptar dinámicamente la captura según la etapa:
+      1. **Inicial y Primaria (`#panel-rac-inicial-primaria`):** selector `wp-rac-ip-grado` (Maternal, niveles de Preescolar, 1.º a 6.º Grado, Especialistas, Multigrado u Otro especificable) y campo `wp-rac-ip-seccion` con botones cuadrados de toque rápido (`A`, `B`, `C`, `D`, `ÚNICA`).
+      2. **Media General y Técnica Multi-Asignatura (`#panel-rac-media`):** lista dinámica de renglones (`agregarRenglonRacMediaUI`) con botón `➕ Agregar otra asignatura` para docentes que imparten múltiples asignaturas en distintos años y secciones. En base de datos persiste tanto el arreglo estructurado `rac_asignaciones_media` (para reedición limpia renglón por renglón) como las cadenas consolidadas en una sola fila de nómina (`MATEMATICAS / FISICA`, `MATEMATICAS: 1ERO, 2DO, 3ERO / FISICA: 3ERO, 4TO, 5TO`, `MATEMATICAS: A / FISICA: A, B`), sincronizando automáticamente `especialidad-imparte`.
+      3. **Especial / Jóvenes y Adultos (`#panel-rac-esp-adulto`):** lista dinámica (`agregarRenglonRacEaUI`) para `MATERIA QUE IMPARTE O ESPECIALIDAD` y `PERIODO O GRUPO`, con chips rápidos contextuales (`PERIODO I`..`VI` en Adultos o grupos/talleres en Especial).
+      4. **Complejos Educativos (`#rac-selector-etapa-complejo`):** selector rápido de etapa del docente (*Inicial y Primaria* vs *Media General y Técnica*) cuando el plantel combina ambos niveles, garantizando exclusividad de columnas en el Excel.
+  * **Botones Compactos Cuadrados en Línea (`webapp/src/style.css`):**
+    - Se neutralizó la regla global `button { width: 100%; box-shadow: ... }` dentro de `#container-detalle-pedagogico-rac`, `#banner-progreso-pedagogico-rac` y `#banner-progreso-bienestar-social`, definiendo `.rac-quick-chip` (`28px` de alto, ancho automático, sin sombra azul ni desplazamiento) para que los accesos rápidos se alineen horizontalmente junto a *Toque rápido:* y *Rápido:*.
+  * **Semáforos Individuales, Barras de Progreso y Filtros de 1 Clic (Detalle Pedagógico y Datos Bienestar Social):**
+    - Se implementaron `evaluarEstadoPedagogicoRac(emp)` y `evaluarEstadoBienestarSocial(emp)` en `cargarPersonalExistente`:
+      - Para docentes con `Atiende Matrícula = SÍ` (excluyendo Planta Central): etiquetas `⚠️ Detalle pedagógico incompleto` / `✅ Detalle pedagógico completo` más barra `#banner-progreso-pedagogico-rac` y filtro `toggleFiltroPendientesRac`.
+      - Para el 100% de los funcionarios (docentes, administrativos y obreros): etiquetas `⚠️ Datos Bienestar Social incompleto` (indicando en tooltip exactamente cuál de los 4 rubros falta: *Tallas*, *Actividades Deportivas y Culturales*, *Vivienda* o *Salud*) / `✅ Datos Bienestar Social completo`, más barra `#banner-progreso-bienestar-social` y filtro `toggleFiltroPendientesBienestar`.
+    - Cero consumo extra de cuota Spark: toda la evaluación y filtrado ocurre en memoria sobre la carga única del plantel.
+  * **Inyección Continua de las 7 Columnas RAC en los Descargables Excel (`admin.js` y `personalWizard.js`):**
+    - Se exportó `obtenerColumnasExcelRacPedagogico(emp)` desde `personalWizard.js` y se inyectó de forma idéntica en `ejecutarExportacionNominaExcel` (`admin.js`) y en el descargable escolar (`personalWizard.js`), añadiendo tras `Especialidad que Imparte` el bloque continuo de 7 columnas: `GRADO QUE IMPARTE EL DOCENTE`, `SECCIÓN`, `ESPECIALIDAD QUE IMPARTE EL DOCENTE`, `AÑO`, `SECCIONES`, `MATERIA QUE IMPARTE O ESPECIALIDAD` y `PERIODO O GRUPO`, limpiando `window._cacheExportPersonal` tras cada guardado.
+  * **Validación y Aprobación:**
+    - Probado en vivo en entorno local (`http://localhost:5174/`) contra Firestore (`DEMO140000_12345678`) y aprobado explícitamente por el Super Administrador (*"Sí, satisfactorios"*).

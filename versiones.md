@@ -4,6 +4,22 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.17 (8 de Diciembre de 2026)
+
+- **Módulo de Detalle de Función Pedagógica RAC (7 Columnas Oficiales), Soporte Multi-Asignatura y Semáforos de Integridad Pedagógica y de Bienestar Social (`index.html`, `personalWizard.js`, `admin.js`, `main.js`, `style.css`, `package.json`):**
+  - **Captura Dinámica de Función Pedagógica RAC al activar `Atiende Matrícula = SÍ`:**
+    - Se descartó el antiguo botón oculto de Cuadratura y se integró directamente dentro de la tarjeta verde de *Asignación Pedagógica (Frente a Alumnos)* el bloque dinámico `#container-detalle-pedagogico-rac`, adaptando automáticamente los controles según el Nivel o Modalidad:
+      - **Inicial y Primaria:** captura de `GRADO QUE IMPARTE EL DOCENTE` (Maternal, niveles de Preescolar, 1.º a 6.º Grado, Especialistas, Multigrado u Otro especificable) y `SECCIÓN` con botones cuadrados rápidos en línea (`A`, `B`, `C`, `D`, `ÚNICA`).
+      - **Media General y Técnica (Multi-Asignatura):** renglones dinámicos con botón `➕ Agregar otra asignatura` para docentes que dictan distintas materias en distintos años/secciones (ej. Matemática en 1.º–4.º y Física en 3.º–5.º), con selector múltiple de `AÑO` (`1ERO` a `6TO`), `SECCIONES` y consolidación ordenada con separador ` / ` en una sola fila de nómina sin duplicar cargos ni horas, preservando además el arreglo estructurado `rac_asignaciones_media` para futuras ediciones.
+      - **Especial / Jóvenes y Adultos:** renglones dinámicos de `MATERIA QUE IMPARTE O ESPECIALIDAD` y `PERIODO O GRUPO` con botones rápidos (`PERIODO I` al `VI` en Adultos o grupos/talleres en Especial).
+      - **Complejos Educativos (Niveles Combinados):** selector rápido de etapa del docente (*Inicial y Primaria* vs *Media General y Técnica*) para evitar cruces de columnas entre niveles.
+  - **Exportación Continua de las 7 Columnas Pedagógicas en Excel (`admin.js` y `personalWizard.js`):**
+    - Conservando intactas todas las columnas previas, se añadieron en bloque continuo y con los encabezados literales del formato RAC las 7 columnas: `GRADO QUE IMPARTE EL DOCENTE`, `SECCIÓN`, `ESPECIALIDAD QUE IMPARTE EL DOCENTE`, `AÑO`, `SECCIONES`, `MATERIA QUE IMPARTE O ESPECIALIDAD` y `PERIODO O GRUPO`, tanto en las descargas Estadales/Municipales/por Plantel como en la descarga propia del Director, con invalidación automática en memoria (`window._cacheExportPersonal`) al guardar.
+  - **Etiquetas de Estado, Barras de Progreso y Filtros de 1 Clic (Detalle Pedagógico y Datos Bienestar Social):**
+    - En la tabla de *Personal Registrado* del plantel se incorporaron las etiquetas individuales `⚠️ Detalle pedagógico incompleto` / `✅ Detalle pedagógico completo` (para docentes con atención de matrícula) y `⚠️ Datos Bienestar Social incompleto` / `✅ Datos Bienestar Social completo` (evaluando en todo el personal los 4 pilares: Tallas de camisa/pantalón/zapato, Actividades Deportivas y Culturales, Vivienda y Salud), acompañadas de barras superiores de progreso y filtros instantáneos en memoria con 0 lecturas adicionales a Firestore.
+
+---
+
 ### v2.38.16 (1 de Diciembre de 2026)
 
 - **Blindaje Jurisdiccional Municipal en Auditor de Cédulas, Restricción de Acción Destructiva para Coordinación Municipal y Saneamiento Integral de Expedientes (`admin.js`, `index.html`, `package.json`):**
