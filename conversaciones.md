@@ -12363,3 +12363,15 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Protocolo de cierre completado satisfactoriamente: versión incrementada a v2.38.17 en webapp/package.json y webapp/index.html, documentación técnica actualizada en bitacora.md y versiones.md, historial cronológico íntegro respaldado en conversaciones.md, compilación verificada y respaldo subido al repositorio remoto en GitHub (origin/main). El entorno de producción en Firebase Hosting permanece sin modificar hasta que indiques el momento de publicar la nueva versión.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, súbela
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Despliegue en producción completado y verificado en vivo en https://sgh-merida.web.app bajo la versión v2.38.17.
