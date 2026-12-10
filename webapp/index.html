@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SGH - v2.38.18</title>
+  <title>SGH - v2.38.19</title>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
@@ -147,7 +147,7 @@
           style="width: 110px; height: 110px; border-radius: 20px; object-fit: cover; box-shadow: 0 10px 25px rgba(0,0,0,0.2); margin-bottom: 18px;" />
         <h1
           style="color: var(--primary-color); margin-bottom: 5px; display: flex; align-items: baseline; justify-content: center; gap: 8px;">
-          SGH <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">v2.38.18</span></h1>
+          SGH <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">v2.38.19</span></h1>
         <p>Sistema de Gestión Humana - Estado Mérida</p>
         <form id="login-form">
           <input type="email" id="login-email" placeholder="Correo Electrónico" required autocomplete="email" />
@@ -274,7 +274,7 @@
     <section id="dashboard-view" class="view">
       <nav class="navbar">
         <div class="nav-brand">
-          <span style="color: var(--primary-color);">SGH</span> v2.38.18
+          <span style="color: var(--primary-color);">SGH</span> v2.38.19
         </div>
         <div class="nav-user">
           <span id="user-display-name" style="font-weight: 500;">Cargando...</span>
@@ -331,21 +331,37 @@
       </div>
     </div>
 
-    <!-- HEADER / NAVBAR -->
-    <nav class="navbar" style="width: 100%; margin-bottom: 20px;">
-      <div class="nav-brand" style="display: flex; align-items: center; gap: 10px;">
-        <img src="/sgh-logo.png" alt="SGH Logo"
-          style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15);" />
-        <span style="color: var(--primary-color); font-weight: 700;">SGH</span> <span
-          style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">v2.38.18</span>
+    <!-- HEADER GLOBAL UNIFICADO (PLANTELES Y DESPACHOS) -->
+    <header id="user-header" class="admin-header"
+      style="position: sticky; top: 0; z-index: 1000; display: flex; justify-content: space-between; align-items: center; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 10px 16px; margin-bottom: 20px; border-bottom: 1px solid var(--glass-border); box-shadow: 0 2px 10px rgba(0,0,0,0.05); box-sizing: border-box; width: 100%;">
+      <div id="user-header-left" style="display: flex; align-items: center; gap: 10px; min-width: 0; flex-shrink: 0;">
+        <div id="btn-user-header-pizarra" onclick="if(window.cambiarTabUsuario) window.cambiarTabUsuario('pizarra');" title="Ir a mi Pizarra"
+          style="display: flex; align-items: center; gap: 8px; min-width: 0; cursor: pointer;">
+          <img src="/sgh-logo.png" alt="SGH Logo"
+            style="width: 30px; height: 30px; border-radius: 8px; object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.15); flex-shrink: 0;" />
+          <div style="min-width: 0;">
+            <h1
+              style="color: var(--primary-color); font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              SGH Panel <span id="user-header-version-badge"
+                style="font-size: 0.72rem; font-weight: 600; color: var(--primary-color); background: rgba(37,99,235,0.1); padding: 2px 6px; border-radius: 10px;">v2.38.19</span>
+            </h1>
+          </div>
+        </div>
       </div>
-      <div class="nav-user" style="display: flex; gap: 10px; align-items: center;">
-        <button id="btn-logout-lock" class="btn-icon"
-          style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 7px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; width: auto; box-shadow: none; transition: all 0.2s ease;">
-          <i class="bi bi-box-arrow-right"></i> <span>Salir</span>
+      <div id="user-header-right" style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; justify-content: flex-end;">
+        <div id="user-header-container" style="display: flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; max-width: 240px;">
+          <div id="user-header-avatar"
+            style="width: 30px; height: 30px; min-width: 30px; border-radius: 50%; background: var(--primary-color); color: white; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 0.8rem; flex-shrink: 0;">
+            DP</div>
+          <p id="user-header-name"
+            style="margin: 0; font-size: 0.82rem; font-weight: bold; color: var(--text-main); display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; transition: font-size 0.2s ease;">Director</p>
+        </div>
+        <button id="btn-logout-lock" title="Salir del Sistema"
+          style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); padding: 6px 12px; border-radius: 6px; font-size: 0.82rem; font-weight: 600; width: auto; box-shadow: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap;">
+          <i class="bi bi-box-arrow-right"></i> Salir
         </button>
       </div>
-    </nav>
+    </header>
 
     <!-- SUBNAV TABS PARA USUARIOS DE PLANTEL Y DESPACHO -->
     <div id="subnav-usuario-container" style="max-width: 1200px; width: 95%; margin: 0 auto 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
@@ -2507,7 +2523,7 @@
             <h1
               style="color: var(--primary-color); font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
               SGH Panel <span id="admin-header-version-badge"
-                style="font-size: 0.72rem; font-weight: 600; color: var(--primary-color); background: rgba(37,99,235,0.1); padding: 2px 6px; border-radius: 10px;">v2.38.18</span>
+                style="font-size: 0.72rem; font-weight: 600; color: var(--primary-color); background: rgba(37,99,235,0.1); padding: 2px 6px; border-radius: 10px;">v2.38.19</span>
             </h1>
           </div>
         </div>
@@ -2555,7 +2571,7 @@
             <button type="button" id="admin-subnav-auditor" class="user-subnav-btn" onclick="window.cambiarAdminTab('admin-tab-auditor-cedula')">
               <span>🔍</span> <span>Auditor Cédula</span>
             </button>
-            <button type="button" id="admin-subnav-solvencia" class="user-subnav-btn" onclick="window.cambiarAdminTab('admin-tab-solvencia')">
+            <button type="button" id="admin-subnav-solvencia" class="user-subnav-btn" style="display: none;" onclick="window.cambiarAdminTab('admin-tab-solvencia')">
               <span>📋</span> <span>Solvencia</span>
             </button>
             <button type="button" id="admin-subnav-bd" class="user-subnav-btn" onclick="window.cambiarAdminTab('admin-tab-bd')">
@@ -2657,9 +2673,9 @@
               <p id="stat-bd-desc" class="stat-card-desc">Descargas y catálogos</p>
             </div>
 
-            <!-- Tarjeta 📋 Solvencia RAC y Bienestar (8va Tarjeta) -->
+            <!-- Tarjeta 📋 Solvencia RAC y Bienestar (8va Tarjeta - Oculta temporalmente hasta corte en vivo) -->
             <div id="card-pizarra-solvencia" class="stat-card glass-panel" data-target="admin-tab-solvencia"
-              title="Ir a Solvencia RAC Pedagógico y Bienestar Social" style="cursor: pointer;">
+              title="Ir a Solvencia RAC Pedagógico y Bienestar Social" style="display: none; cursor: pointer;">
               <div class="stat-card-icon">📋</div>
               <h3 id="stat-solvencia-title" class="stat-card-title">Solvencia RAC y Bienestar</h3>
               <span id="stat-solvencia" class="stat-card-number" style="color: #059669; font-size: 1.25rem; font-weight: 800;">Consultar</span>

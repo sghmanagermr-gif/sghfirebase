@@ -4,6 +4,18 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.19 (10 de Diciembre de 2026)
+
+- **Unificación del Encabezado Global para Directores y Planta Central, Motor de Paginación con "Separador de Libro" en Corte Nocturno y Ocultación Preventiva Temporal de la Tarjeta de Solvencia (`index.html`, `styles.css`, `main.js`, `admin.js`, `ejecutar_corte_nocturno.mjs`, `package.json`):**
+  - **Encabezado Global Unificado en Planteles y Despachos (`#user-header`):**
+    - Se sustituyó la antigua barra `.navbar` de `#lock-screen` por el encabezado fijo `<header id="user-header" class="admin-header">`, homologando al píxel la identidad visual de Directores de Plantel (`plaadmin`) y Jefes de División (`plantadmin`) con la de los usuarios administrativos (`superadmin`, `zonadmin`, `munadmin`): logo con retorno a Pizarra, título **SGH Panel** con cápsula azul de versión, avatar circular de rol (**DP** / **PC**, o **SA** / **ZA** / **CM** en Modo Supervisión), nombre completo del usuario con escalado responsivo en móviles y botón compacto **Salir**.
+  - **Paginación Resiliente con "Separador de Libro" (`orderBy: __name__`) en `ejecutar_corte_nocturno.mjs`:**
+    - Se reestructuró `descargarColeccionPaginada` sobre `documents:runQuery` ordenado por clave primaria (`__name__`) con `startAt(..., before: false)` y guardado atómico local cada 300 documentos en `scratch/.corte_checkpoint/` (excluido de Git, con vigencia de 8 horas), complementado con caché en memoria del token OAuth, reutilización de conexión TLS Keep-Alive y 6 reintentos exponenciales por página, garantizando **0 lecturas repetidas** ante micro-cortes de red o pausas de cuota y limpieza automática al completar el corte.
+  - **Interruptor Preventivo de Visibilidad para Solvencia RAC y Bienestar (`mostrarModuloSolvencia = false`):**
+    - Se ocultaron temporalmente en `index.html` y `admin.js` la octava tarjeta `#card-pizarra-solvencia` y la pestaña superior `#admin-subnav-solvencia` para evitar confusiones en Zona Educativa y Coordinaciones Municipales mientras se ejecuta el primer corte en vivo tras el reinicio diario de cuota de las 4:00 a. m. VET.
+
+---
+
 ### v2.38.18 (10 de Diciembre de 2026)
 
 - **Tablero de Solvencia RAC y Bienestar Social, Sello en Portada de Plantel, Descargas Excel Diferenciadas por Rol desde Corte Nocturno Cifrado y Automatización Diaria 11:00 p. m. (`index.html`, `admin.js`, `personalWizard.js`, `corteNocturnoClient.js`, `style.css`, `ejecutar_corte_nocturno.mjs`, `corte_nocturno.yml`, `package.json`):**

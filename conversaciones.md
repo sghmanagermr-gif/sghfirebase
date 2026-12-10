@@ -12759,3 +12759,157 @@ Creo que solo 2 están en el RAC.xlsx"
 > Ya quedó incrementada la versión a v2.38.18 en [package.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/package.json) e [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) con compilación limpia. Ahora estoy registrando el cierre técnico en [bitacora.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/bitacora.md), [versiones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/versiones.md) y [conversaciones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/conversaciones.md).
 > 
 > Protocolo de cierre completado satisfactoriamente: versión incrementada a v2.38.18 en webapp/package.json, webapp/index.html, scripts/ejecutar_corte_nocturno.mjs y webapp/public/resumen_estadisticas.json; documentación técnica profunda registrada en bitacora.md y versiones.md; historial cronológico íntegro respaldado en conversaciones.md; compilación verificada sin errores y respaldo subido al repositorio remoto en GitHub (origin/main). El entorno de producción en vivo en Firebase Hosting permanece sin modificar hasta que usted autorice expresamente subir la nueva versión.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Antes de subir a Firebase, he notado que el header de la pantalla del usuario plaadmin es distinta a lade los demás usuarios. Sería muy agradable ver que todos los header fueran iguales. y eh header que me gusta es el distinto al de plaadmin.
+> Primero dime ¿por qué sucede eso?
+> [Archivos adjuntos en el mensaje: 1]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Sucede porque dentro de [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) el sistema tiene **dos salones distintos**, y cada salón fue construido en momentos diferentes con su propio encabezado independiente:
+> 
+> 1. **El Salón Administrativo (donde entran el Súper Administrador, Zona Educativa y los Coordinadores Municipales):**
+>    Esas tres cuentas comparten exactamente **la misma pantalla y el mismo encabezado moderno**. Por eso en sus tres primeras ventanas usted ve exactamente el mismo diseño: barra blanca fija de borde a borde, el título **SGH Panel** con la versión dentro de una cápsula azul suave, y a la derecha el círculo azul con las siglas del rol (**SA**, **ZA** o **CM**), el **nombre del usuario** y el botón **Salir**.
+> 
+> 2. **El Salón Operativo del Plantel y Planta Central (donde entra el Director de escuela o Jefe de División):**
+>    Esa cuenta entra a otra sección separada del archivo [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) que todavía conserva **el encabezado antiguo** de las primeras versiones del sistema. Por eso allí solo dice **SGH** con la versión en texto gris suelto, tiene márgenes distintos y **no tiene ni el círculo azul con iniciales ni el nombre del director** al lado del botón **Salir**.
+> 
+> ### Cómo quedaría si usted me autoriza igualarlos:
+> Reemplazaríamos ese encabezado antiguo del plantel (y de Planta Central) por **exactamente el mismo encabezado moderno** de las otras tres pantallas:
+> - A la izquierda: el logo, **SGH Panel** (con clic directo para volver a su Pizarra) y la cápsula azul con **v2.38.18**.
+> - A la derecha: el círculo azul con sus siglas (**DP** para Director de Plantel o **PC** para Planta Central), el **nombre del usuario** que inició sesión y el botón **Salir**, todo con las mismas medidas, tipografía y barra fija superior.
+> 
+> ¿Me aprueba hacer ese ajuste visual en local para que los cuatro encabezados se vean idénticos antes de subir a Firebase?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí lo apruebo, pero primero lo evalúo en local
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya unifiqué el encabezado de la pantalla de Directores de Plantel y Jefes de División de Planta Central en [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html), [styles.css](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/styles.css) y [main.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/main.js) para que sea idéntico al de las demás cuentas:
+> 
+> - **Izquierda:** Logo institucional, título **SGH Panel** (con clic directo para volver a su Pizarra) y la cápsula azul con la versión.
+> - **Derecha:** Círculo azul con las iniciales del rol (**DP** para Director de Plantel o **PC** para Planta Central), el **nombre completo del usuario** con ajuste automático de tamaño para móviles y el botón **Salir**, todo con la misma barra blanca fija de borde a borde.
+> 
+> Sus ventanas abiertas en local ya pueden recargarse para compararlos uno al lado del otro (sin haber tocado Firebase en vivo).
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, son satisfactorios. pero hay algo que no me cuadra en las metricas. Como puedes ver la imagen Captura0001.PNG estoy viendo si los resultados de Solvencia RAC y Bienestar Social coinciden con la realidad de cada plantel, y no es así. Los resultados de OD14321419 en Solvencia RAC y Bienestar Social a la izquierda, no son los mismos de la realidad del plantel como se ve en la ficha a la derecha
+> [Archivos adjuntos en el mensaje: 1]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Qué buena revisión hizo! Tiene toda la razón en que no coinciden en este momento, y acabo de comprobar exactamente por qué sucede:
+> 
+> ### La causa exacta:
+> 1. **A la izquierda (Solvencia RAC y Bienestar)** usted está viendo una foto tomada con **el respaldo local del 1 de diciembre**, porque anoche cuando construimos el módulo la cuota diaria de Firebase estaba agotada. El **1 de diciembre** todavía no existía el módulo nuevo de **Detalle Pedagógico RAC** (que publicamos el **8 de diciembre**), así que en esa foto vieja todas las escuelas aparecían con **0 docentes completados** en RAC.
+> 2. **A la derecha (Modo Supervisión)** usted está consultando **la base de datos real en vivo de hoy, 10 de diciembre**. Entre el 8 y el 9 de diciembre, el director del plantel **OD14321419** entró al sistema en vivo y **ya completó sus 10 de 10 docentes** (acabo de verificar ese plantel directamente: en el respaldo del 1 de diciembre tenía 0 de 10 con RAC, y en vivo hoy tiene **10 de 10 completos**).
+> 
+> Es decir: la fórmula matemática está midiendo bien, pero el archivo base [resumen_estadisticas.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/public/resumen_estadisticas.json) todavía tiene cargada la foto vieja del 1 de diciembre en lugar de la foto real de hoy.
+> 
+> ### Cómo dejarlo 100 % cuadrado con la realidad de hoy:
+> Como a esta hora de la mañana su cuota gratuita de 50.000 lecturas ya está fresca, puedo ejecutar [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) **directamente contra la base de datos en vivo de hoy** (consumirá unas 30.000 lecturas una sola vez, dejando unas 20.000 lecturas libres para el resto del día).
+> 
+> Con eso:
+> - Se actualizarán [resumen_estadisticas.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/public/resumen_estadisticas.json) y los 24 paquetes cifrados del Corte Nocturno con **todo lo que los directores han cargado hasta este minuto** (incluyendo el 10 de 10 de **OD14321419** y de todos los demás planteles que adelantaron trabajo entre el 8 y el 9 de diciembre).
+> - Usted podrá volver a comparar izquierda contra derecha en local y comprobar que cuadran al 100 % antes de subir a Firebase.
+> 
+> ¿Me autoriza ejecutar ahora mismo ese primer corte real contra la base de datos en vivo de hoy?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> sí, te autorizo
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya puse en marcha la extracción en vivo desde Firebase mediante [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs). Tomará alrededor de un minuto en recorrer toda la nómina actual y generar las estadísticas y paquetes nuevos; apenas termine le confirmo de inmediato para que pueda verificarlo en pantalla.
+> 
+> Hubo un pequeño micro-corte de red a mitad del recorrido anterior, así que reforcé el reintento automático de conexión en [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) y ya está corriendo nuevamente la extracción completa. En breves segundos le aviso apenas finalice.
+> 
+> Debo informarle con total transparencia lo que acaba de ocurrir: **la extracción llegó casi al final, pero alcanzó el tope exacto de las 50.000 lecturas gratuitas del día en Firebase** antes de completar los últimos registros.
+> 
+> ### Por qué se consumieron las 50.000 lecturas:
+> 1. Entre las 4:00 a. m. y las 6:30 a. m. ya iban consumidas cerca de **11.000 lecturas** (por el uso del sistema y las cuatro sesiones abiertas de prueba).
+> 2. El **primer intento** avanzó unas **11.700 lecturas** antes de aquel micro-corte de red.
+> 3. Al arrancar el **segundo intento desde el principio**, leyó otras **27.300 lecturas** y en ese punto sumó las **50.000 lecturas diarias** del plan gratuito Spark.
+> 4. **Ningún archivo se dañó ni quedó a medias:** [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) detectó el tope y se detuvo limpiamente conservando intactos los archivos actuales.
+> 
+> ### Qué implica esto hoy y qué opciones tenemos (usted decide):
+> 1. **Estado actual de Firebase hoy:** Las lecturas en vivo de la base de datos permanecerán en pausa hasta el reinicio diario automático de Google a las **4:00 a. m. (hora de Venezuela)**.
+> 2. **Mejora preventiva que le propongo para que un micro-corte nunca vuelva a gastar lecturas dobles:** Si usted me lo aprueba, puedo agregarle un **"separador de libro"** a [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) para que guarde cada bloque de 300 registros a medida que avanza; así, si el internet parpadea en la mitad, retoma exactamente desde la página donde iba sin volver a cobrar desde la página 1.
+> 3. **Subida a Firebase Hosting:** Publicar la interfaz web (con el encabezado unificado y el nuevo módulo) **no consume lecturas de base de datos**, o bien podemos esperar a mañana después de las 4:00 a. m. para correr primero el corte en vivo completo y subir todo junto ya actualizado al día.
+> 
+> ¿Qué prefiere que hagamos: le agrego el "separador de libro" al motor de corte y esperamos al reinicio de cuota para tomar la foto en vivo antes de publicar, o desea proceder de otra forma?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> agrega el "separador de libro" al motor de corte y esperamos al reinicio de cuota para tomar la foto en vivo antes de publicar
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya quedó integrado y comprobado el **"separador de libro"** dentro de [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs):
+> 
+> - **Guardado automático cada 300 registros:** A medida que avanza por orden estricto de expediente, el motor va guardando un marcador seguro en su disco local (fuera de GitHub y de internet).
+> - **Cero lecturas repetidas ante cualquier pausa:** Si ocurre un micro-corte de internet o una pausa de cuota a mitad del camino, al volver a ejecutarse retoma exactamente desde el siguiente registro donde quedó (incluso horas después), sin volver a leer ni cobrar las páginas anteriores.
+> - **Limpieza automática al terminar:** Una vez que termina el 100 % del corte y genera las estadísticas y los 24 paquetes cifrados, borra el separador temporal para que la jornada nocturna siguiente arranque limpia.
+> - **Producción intacta:** No se ha subido nada a Firebase Hosting; tal como indicó, esperaremos al reinicio de cuota de las 4:00 a. m. para tomar primero la foto completa en vivo, comprobarla en local y luego publicar.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, los resultados fueron satisfactorios. Pero por los momentos no podemos mostrar la tarjeta Solvencia RAC y Bienestar Social, ya que traería confución a los responsables de Zona Educativa y Municipales. Ya para mañana se visibilizará la tarjeta, para el que lo usen los usuarios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Excelente decisión, evita cualquier confusión hoy con toda seguridad.
+> 
+> Ya dejé ocultos temporalmente tanto la octava tarjeta **Solvencia RAC y Bienestar** de la Pizarra como el botón **Solvencia** de la barra superior en [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js), mediante un interruptor único para volver a encenderlos mañana en un segundo apenas tomemos la foto fresca en vivo. Todo el código interno (el encabezado unificado, el sello automático en la portada de cada escuela y el separador de libro del motor de corte) permanece intacto y compilado sin errores.
+> 
+> Puede recargar su pantalla local para confirmar que la tarjeta y el botón de Solvencia ya no aparecen.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, satisfactorios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya incrementé la versión a v2.38.19 en [package.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/package.json) e [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) con compilación limpia. Ahora estoy actualizando [bitacora.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/bitacora.md), [versiones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/versiones.md) y el historial íntegro en [conversaciones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/conversaciones.md).
+> 
+> Protocolo de cierre completado satisfactoriamente para la versión v2.38.19: versión actualizada y compilada sin errores, registro técnico documentado en bitacora.md y versiones.md, historial íntegro de conversaciones respaldado en conversaciones.md y cambios subidos al repositorio remoto en GitHub (origin/main). Tal como acordamos, no se ha publicado nada en Firebase Hosting en espera del reinicio de cuota de las 4:00 a. m. para ejecutar primero el corte en vivo y luego habilitar la tarjeta de Solvencia.

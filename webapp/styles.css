@@ -726,26 +726,30 @@ html, body {
     padding: 2px !important;
   }
 
-  #admin-header-left {
+  #admin-header-left,
+  #user-header-left {
     min-width: 0 !important;
     flex-shrink: 0 !important;
     gap: 6px !important;
   }
 
-  #admin-header-right {
+  #admin-header-right,
+  #user-header-right {
     min-width: 0 !important;
     flex: 1 1 auto !important;
     justify-content: flex-end !important;
     gap: 6px !important;
   }
 
-  #admin-user-container {
+  #admin-user-container,
+  #user-header-container {
     min-width: 0 !important;
     flex: 0 1 auto !important;
     max-width: 140px !important;
   }
 
-  #admin-user-name {
+  #admin-user-name,
+  #user-header-name {
     min-width: 0 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -756,6 +760,7 @@ html, body {
   }
 
   #admin-header h1,
+  #user-header h1,
   header h1 {
     font-size: 0.95rem !important;
     white-space: nowrap !important;
@@ -771,16 +776,20 @@ html, body {
   }
 
   @media (max-width: 440px) {
-    #admin-header-version-badge {
+    #admin-header-version-badge,
+    #user-header-version-badge {
       display: none !important;
     }
-    #admin-user-container {
+    #admin-user-container,
+    #user-header-container {
       max-width: 110px !important;
     }
-    #admin-user-name {
+    #admin-user-name,
+    #user-header-name {
       font-size: 0.70rem !important;
     }
-    #btn-logout-admin {
+    #btn-logout-admin,
+    #btn-logout-lock {
       padding: 4px 8px !important;
       font-size: 0.75rem !important;
     }

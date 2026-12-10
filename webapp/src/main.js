@@ -245,6 +245,7 @@ initAuth(auth, db, {
 
   onLogin: async (userData) => {
       window.sgh_user_data = userData;
+      actualizarHeaderUsuarioUnificado(userData?.rol === 'plantadmin');
       if (userData.rol === 'plaadmin' || userData.rol === 'plant' || userData.rol === 'plantadmin') {
         const codPlantel = userData.jerarquia?.plantel_codigo || userData.plantel_codigo || userData.codigo_dependencia;
         const dp = await findPlantel(codPlantel);
@@ -2053,7 +2054,51 @@ document.getElementById('toggle-vacantes')?.addEventListener('click', (e) => {
 // PIZARRA DE USUARIOS (ESCOLAR / DESPACHO) - V2.38.9
 // =============================================================================
 
+function actualizarHeaderUsuarioUnificado(esPlanta = false) {
+  const u = window.sgh_user_data || {};
+  const avatarEl = document.getElementById('user-header-avatar');
+  const nameEl = document.getElementById('user-header-name');
+  if (!nameEl) return;
+
+  const rol = u.rol || '';
+  let siglas = esPlanta ? 'PC' : 'DP';
+  if (rol === 'superadmin' || rol === 'admin') siglas = 'SA';
+  else if (rol === 'zonadmin') siglas = 'ZA';
+  else if (rol === 'munadmin') siglas = 'CM';
+  else if (rol === 'plantadmin' || esPlanta) siglas = 'PC';
+
+  if (avatarEl) avatarEl.textContent = siglas;
+
+  const mun = (u.jerarquia?.municipio || u.municipio || '').trim().toUpperCase();
+  const nombreBase = (u.nombre || '').trim();
+  const nombreTexto = (rol === 'munadmin' && mun)
+    ? (nombreBase ? `${nombreBase} (${mun})` : `Coordinador (${mun})`)
+    : (nombreBase || (esPlanta ? 'Planta Central' : 'Director de Plantel'));
+
+  nameEl.style.display = 'block';
+  nameEl.textContent = nombreTexto;
+  nameEl.title = nombreTexto;
+
+  const len = nombreTexto.length;
+  if (len > 35) {
+    nameEl.style.fontSize = '0.68rem';
+    nameEl.style.lineHeight = '1.1';
+    nameEl.style.maxWidth = '150px';
+  } else if (len > 25) {
+    nameEl.style.fontSize = '0.74rem';
+    nameEl.style.lineHeight = '1.15';
+    nameEl.style.maxWidth = '180px';
+  } else if (len > 18) {
+    nameEl.style.fontSize = '0.78rem';
+    nameEl.style.maxWidth = '210px';
+  } else {
+    nameEl.style.fontSize = '0.85rem';
+    nameEl.style.maxWidth = '250px';
+  }
+}
+
 function configurarPizarraUsuario(codigoDEA, data, esPlanta) {
+  actualizarHeaderUsuarioUnificado(esPlanta);
   const subnav = document.getElementById('subnav-usuario-container');
   if (subnav) subnav.style.display = 'flex';
 
@@ -2778,6 +2823,7 @@ async function mostrarCandado(codigoDEA, dataParcial) {
     }
 
     const esPlantAdmin = window.sgh_user_data?.rol === 'plantadmin' || dataParcial?.es_planta || dataParcial?.denominacion === 'SEDE ADMINISTRATIVA';
+    actualizarHeaderUsuarioUnificado(esPlantAdmin);
 
     if (esPlantAdmin) {
         window._requierePaso1 = false;

@@ -10,6 +10,8 @@ const OUTPUT_RESUMEN = path.resolve('webapp', 'public', 'resumen_estadisticas.js
 const DIST_RESUMEN = path.resolve('webapp', 'dist', 'resumen_estadisticas.json');
 const CORTE_DIR_PUBLIC = path.resolve('webapp', 'public', 'corte_nocturno');
 const CORTE_DIR_DIST = path.resolve('webapp', 'dist', 'corte_nocturno');
+const CHECKPOINT_DIR = path.resolve('scratch', '.corte_checkpoint');
+const MAX_CHECKPOINT_AGE_MS = 8 * 60 * 60 * 1000; // 8 horas de vigencia del separador de libro
 
 const DEPS_OFICIALES = ['NACIONAL', 'ESTADAL', 'MUNICIPAL', 'AUTONOMA', 'SUBVENCIONADA', 'PRIVADA'];
 
@@ -162,12 +164,20 @@ function evaluarBienestarSocial(emp) {
 }
 
 // --- Autenticación OAuth para Firestore REST (Soporta GitHub Actions Secret, Service Account o Firebase CLI) ---
-async function obtenerAccessTokenFirestore() {
+let _cachedAccessToken = '';
+let _cachedAccessTokenExp = 0;
+let _skipServiceAccountLocal = false;
+
+async function obtenerAccessTokenFirestore(forzarRefresco = false) {
+  if (!forzarRefresco && _cachedAccessToken && Date.now() < _cachedAccessTokenExp - 120000) {
+    return _cachedAccessToken;
+  }
+
   // 1. Si hay FIREBASE_REFRESH_TOKEN en variables de entorno (GitHub Actions)
   if (process.env.FIREBASE_REFRESH_TOKEN) {
     const res = await fetch('https://oauth2.googleapis.com/token', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Connection: 'close' },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         grant_type: 'refresh_token',
         client_id: process.env.FIREBASE_CLIENT_ID || '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
@@ -177,26 +187,38 @@ async function obtenerAccessTokenFirestore() {
     });
     const data = await res.json();
     if (!data.access_token) throw new Error('No se pudo refrescar FIREBASE_REFRESH_TOKEN: ' + JSON.stringify(data));
-    return data.access_token;
+    _cachedAccessToken = data.access_token;
+    _cachedAccessTokenExp = Date.now() + ((data.expires_in || 3500) * 1000);
+    return _cachedAccessToken;
   }
 
-  // 2. Si existe FIREBASE_SERVICE_ACCOUNT (JSON en env) o service-account.json con google-auth-library
-  const saRaw = process.env.FIREBASE_SERVICE_ACCOUNT || (fs.existsSync('service-account.json') ? fs.readFileSync('service-account.json', 'utf8') : '');
-  if (saRaw) {
-    try {
-      const creds = JSON.parse(saRaw);
-      if (creds.project_id === PROJECT_ID && creds.private_key) {
-        const { GoogleAuth } = await import('google-auth-library');
-        const auth = new GoogleAuth({
-          credentials: creds,
-          scopes: ['https://www.googleapis.com/auth/datastore']
-        });
-        const client = await auth.getClient();
-        const tk = await client.getAccessToken();
-        if (tk?.token) return tk.token;
+  // 2. Si existe FIREBASE_SERVICE_ACCOUNT (JSON en env) o service-account.json válido para Firestore
+  if (!_skipServiceAccountLocal) {
+    const saRaw = process.env.FIREBASE_SERVICE_ACCOUNT || (fs.existsSync('service-account.json') ? fs.readFileSync('service-account.json', 'utf8') : '');
+    if (saRaw) {
+      try {
+        const creds = JSON.parse(saRaw);
+        if (creds.project_id === PROJECT_ID && creds.private_key && process.env.FIREBASE_SERVICE_ACCOUNT) {
+          const { GoogleAuth } = await import('google-auth-library');
+          const auth = new GoogleAuth({
+            credentials: creds,
+            scopes: ['https://www.googleapis.com/auth/datastore']
+          });
+          const client = await auth.getClient();
+          const tk = await client.getAccessToken();
+          if (tk?.token) {
+            _cachedAccessToken = tk.token;
+            _cachedAccessTokenExp = Date.now() + 3000000;
+            return _cachedAccessToken;
+          }
+        } else {
+          _skipServiceAccountLocal = true;
+        }
+      } catch (e) {
+        _skipServiceAccountLocal = true;
       }
-    } catch (e) {
-      // Continuar a CLI local
+    } else {
+      _skipServiceAccountLocal = true;
     }
   }
 
@@ -205,10 +227,10 @@ async function obtenerAccessTokenFirestore() {
   if (fs.existsSync(configPath)) {
     const c = JSON.parse(fs.readFileSync(configPath, 'utf8'));
     const now = Date.now();
-    if (!c.tokens.expires_at || c.tokens.expires_at <= now + 120000) {
+    if (forzarRefresco || !c.tokens.expires_at || c.tokens.expires_at <= now + 120000) {
       const res = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', Connection: 'close' },
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: new URLSearchParams({
           grant_type: 'refresh_token',
           client_id: '563584335869-fgrhgmd47bqnekij5i8b5pr03ho849e6.apps.googleusercontent.com',
@@ -223,7 +245,9 @@ async function obtenerAccessTokenFirestore() {
         fs.writeFileSync(configPath, JSON.stringify(c, null, 2), 'utf8');
       }
     }
-    return c.tokens.access_token;
+    _cachedAccessToken = c.tokens.access_token;
+    _cachedAccessTokenExp = c.tokens.expires_at || (Date.now() + 3000000);
+    return _cachedAccessToken;
   }
 
   throw new Error('No se encontraron credenciales de Firestore.');
@@ -266,43 +290,161 @@ function wrapValue(v) {
   return { stringValue: String(v) };
 }
 
-async function descargarColeccionPaginada(colName, getToken) {
-  const docs = [];
-  let pageToken = '';
+function obtenerRutaSeparador(colName) {
+  return path.join(CHECKPOINT_DIR, `${colName}.json`);
+}
+
+function leerSeparadorColeccion(colName, ignorarSeparador = false) {
+  if (ignorarSeparador) return null;
+  const ruta = obtenerRutaSeparador(colName);
+  if (!fs.existsSync(ruta)) return null;
+  try {
+    const data = JSON.parse(fs.readFileSync(ruta, 'utf8'));
+    const edadMs = Date.now() - Number(data?.updatedAt || data?.startedAt || 0);
+    if (!Array.isArray(data?.docs) || edadMs < 0 || edadMs > MAX_CHECKPOINT_AGE_MS) {
+      return null;
+    }
+    return data;
+  } catch (e) {
+    return null;
+  }
+}
+
+function guardarSeparadorColeccion(colName, payload) {
+  try {
+    fs.mkdirSync(CHECKPOINT_DIR, { recursive: true });
+    const rutaFinal = obtenerRutaSeparador(colName);
+    const rutaTmp = `${rutaFinal}.tmp`;
+    fs.writeFileSync(rutaTmp, JSON.stringify(payload), 'utf8');
+    fs.renameSync(rutaTmp, rutaFinal);
+  } catch (e) {
+    console.warn(`⚠️ Aviso guardando separador de libro para ${colName}:`, e.message);
+  }
+}
+
+function limpiarSeparadoresCorte() {
+  for (const col of ['planteles', 'cargos_personal']) {
+    try {
+      const r = obtenerRutaSeparador(col);
+      if (fs.existsSync(r)) fs.unlinkSync(r);
+      if (fs.existsSync(`${r}.tmp`)) fs.unlinkSync(`${r}.tmp`);
+    } catch (e) {}
+  }
+}
+
+async function descargarColeccionPaginada(colName, getToken, { ignorarSeparador = false, pageSize = 300 } = {}) {
   const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+  const previo = leerSeparadorColeccion(colName, ignorarSeparador);
+
+  if (previo?.completed && previo.docs.length > 0) {
+    console.log(`🔖 Separador completo encontrado para ${colName}: reutilizando ${previo.docs.length} registros ya descargados (0 lecturas repetidas).`);
+    return previo.docs;
+  }
+
+  const docsMap = new Map();
+  let lastDocName = '';
+  const startedAt = previo?.startedAt || Date.now();
+
+  if (previo && previo.docs.length > 0 && previo.lastDocName) {
+    for (const d of previo.docs) {
+      if (d?._id) docsMap.set(d._id, d);
+    }
+    lastDocName = previo.lastDocName;
+    console.log(`🔖 Separador de libro detectado en ${colName}: retomando desde el registro ${docsMap.size + 1} (ahorrando ${docsMap.size} lecturas)...`);
+  }
+
+  const queryUrl = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents:runQuery`;
+  let paginasEnEstaCorrida = 0;
 
   while (true) {
-    const q = new URLSearchParams({ pageSize: '300' });
-    if (pageToken) q.set('pageToken', pageToken);
-    const url = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/${colName}?${q.toString()}`;
+    const structuredQuery = {
+      from: [{ collectionId: colName }],
+      orderBy: [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }],
+      limit: pageSize
+    };
+    if (lastDocName) {
+      structuredQuery.startAt = {
+        values: [{ referenceValue: lastDocName }],
+        before: false
+      };
+    }
 
-    let res;
-    for (let att = 1; att <= 4; att++) {
-      const token = await getToken();
-      res = await fetch(url, { headers: { Authorization: `Bearer ${token}`, Connection: 'close' } });
-      if (res.status === 429) {
-        const bodyTxt = await res.text();
-        if (bodyTxt.includes(' Quota exceeded') || bodyTxt.includes('RESOURCE_EXHAUSTED')) {
-          const err = new Error('QUOTA_EXCEEDED_429');
-          err.code = 429;
-          throw err;
+    let rows = null;
+    for (let att = 1; att <= 6; att++) {
+      try {
+        const token = await getToken(att > 1);
+        const res = await fetch(queryUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ structuredQuery })
+        });
+        if (res.status === 429) {
+          const bodyTxt = await res.text();
+          if (bodyTxt.includes('Quota exceeded') || bodyTxt.includes('RESOURCE_EXHAUSTED')) {
+            const err = new Error('QUOTA_EXCEEDED_429');
+            err.code = 429;
+            throw err;
+          }
         }
+        if (res.ok) {
+          rows = await res.json();
+          break;
+        }
+        if (att === 6) throw new Error(`Error HTTP ${res.status} leyendo ${colName}`);
+      } catch (errNet) {
+        if (errNet?.code === 429 || errNet?.message === 'QUOTA_EXCEEDED_429') throw errNet;
+        if (att === 6) throw errNet;
+        console.warn(`⚠️ Reintentando bloque de ${colName} (intento ${att}/6) tras micro-corte de red...`);
       }
-      if (res.ok) break;
-      if (att === 4) throw new Error(`Error HTTP ${res.status} leyendo ${colName}`);
       await sleep(1000 * Math.pow(2, att - 1));
     }
 
-    const json = await res.json();
-    for (const d of (json.documents || [])) {
+    const batchDocs = (Array.isArray(rows) ? rows : []).filter(r => r && r.document);
+    if (batchDocs.length === 0) {
+      const finalDocs = Array.from(docsMap.values());
+      guardarSeparadorColeccion(colName, {
+        colName,
+        startedAt,
+        updatedAt: Date.now(),
+        completed: true,
+        lastDocName,
+        docs: finalDocs
+      });
+      break;
+    }
+
+    for (const r of batchDocs) {
+      const d = r.document;
+      lastDocName = d.name;
       const item = { _id: d.name.split('/').pop() };
       for (const [k, v] of Object.entries(d.fields || {})) item[k] = unwrapField(v);
-      docs.push(item);
+      docsMap.set(item._id, item);
     }
-    if (!json.nextPageToken) break;
-    pageToken = json.nextPageToken;
+
+    paginasEnEstaCorrida++;
+    const esUltimaPagina = batchDocs.length < pageSize;
+    const listaParcial = Array.from(docsMap.values());
+
+    guardarSeparadorColeccion(colName, {
+      colName,
+      startedAt,
+      updatedAt: Date.now(),
+      completed: esUltimaPagina,
+      lastDocName,
+      docs: listaParcial
+    });
+
+    if (paginasEnEstaCorrida % 10 === 0 || esUltimaPagina) {
+      console.log(`   ↳ ${colName}: ${listaParcial.length.toLocaleString('es-VE')} registros asegurados en separador...`);
+    }
+
+    if (esUltimaPagina) break;
   }
-  return docs;
+
+  return Array.from(docsMap.values());
 }
 
 async function obtenerOCrearLlaveCorteNocturno(token, fechaCorte, totalRegistros, guardarEnFirestore) {
@@ -369,6 +511,7 @@ function cifrarGzipAesGcm(obj, keyBuf) {
 async function main() {
   const args = process.argv.slice(2);
   const desdeRespaldo = args.includes('--desde-respaldo');
+  const desdeCero = args.includes('--desde-cero');
   const guardarLlave = args.includes('--guardar-llave') || !desdeRespaldo;
   const sincronizarNube = args.includes('--sincronizar-nube') || !desdeRespaldo;
 
@@ -394,13 +537,13 @@ async function main() {
     plantelesRaw = JSON.parse(fs.readFileSync(pPath, 'utf8'));
     personalRaw = JSON.parse(fs.readFileSync(cPath, 'utf8'));
   } else {
-    console.log('☁️ Extrayendo planteles y cargos_personal en vivo desde Firestore (paginado pageSize=300)...');
+    console.log('☁️ Extrayendo planteles y cargos_personal en vivo desde Firestore (paginado con separador de libro de 300 en 300)...');
     try {
-      plantelesRaw = await descargarColeccionPaginada('planteles', () => obtenerAccessTokenFirestore());
-      personalRaw = await descargarColeccionPaginada('cargos_personal', () => obtenerAccessTokenFirestore());
+      plantelesRaw = await descargarColeccionPaginada('planteles', (f) => obtenerAccessTokenFirestore(f), { ignorarSeparador: desdeCero });
+      personalRaw = await descargarColeccionPaginada('cargos_personal', (f) => obtenerAccessTokenFirestore(f), { ignorarSeparador: desdeCero });
     } catch (err) {
       if (err.code === 429 || err.message === 'QUOTA_EXCEEDED_429') {
-        console.warn('⏳ Cuota diaria de Firestore justa a las 11:00 p. m. El corte se completará automáticamente en la ventana de respaldo (4:15 a. m. tras reinicio de cuota).');
+        console.warn('⏳ Cuota diaria de Firestore alcanzada temporalmente. El avance ya leído quedó guardado en el separador de libro y continuará desde ese punto exacto tras el reinicio de cuota.');
         process.exit(42);
       }
       throw err;
@@ -949,7 +1092,7 @@ async function main() {
   const resultadoResumen = {
     fecha_generacion: fechaCorteISO,
     origen: 'Corte Nocturno Oficial SGH Mérida (Zero-Cost)',
-    version: '2.38.18',
+    version: '2.38.19',
     fecha_corte: fechaCorteISO,
     descripcion_corte: 'Corte Consolidado SGH Mérida con Solvencia RAC Pedagógico y Bienestar Social',
     global,
@@ -1002,6 +1145,11 @@ async function main() {
   }
 
   console.log(`🔒 Paquetes cifrados del Corte Nocturno generados en webapp/public/corte_nocturno/ (${filasExcelPorMunicipio.size} paquetes, ${(totalBytesCifrados / (1024 * 1024)).toFixed(2)} MB totales).`);
+
+  // Limpiar separadores de libro temporales una vez asegurados todos los archivos del corte
+  if (!desdeRespaldo) {
+    limpiarSeparadoresCorte();
+  }
 
   // 5. Si --sincronizar-nube está activo, guardar el resumen compacto de solvencia en configuracion/solvencia_global (<150 KB)
   if (token && sincronizarNube) {

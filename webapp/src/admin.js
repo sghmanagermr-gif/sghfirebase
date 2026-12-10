@@ -647,12 +647,14 @@ export function initAdminDashboard(dbInstance, user) {
     const cardAspiradora = document.getElementById('card-pizarra-aspiradora');
     const cardCorteSheets = document.getElementById('card-pizarra-corte-sheets');
     const cardSolvencia = document.getElementById('card-pizarra-solvencia');
+    // Interruptor temporal: oculta Solvencia RAC y Bienestar hasta ejecutar el corte en vivo actualizado
+    const mostrarModuloSolvencia = false;
 
     if (btnHeaderPizarra) btnHeaderPizarra.style.cursor = tienePermiso('estadisticas') ? 'pointer' : 'default';
     if (cardUsuarios) cardUsuarios.style.cursor = tienePermiso('validacion') ? 'pointer' : 'default';
     if (cardPlanteles) cardPlanteles.style.cursor = tienePermiso('planteles') ? 'pointer' : 'default';
     if (cardCorteSheets) cardCorteSheets.style.display = isSuperAdmin ? 'flex' : 'none';
-    if (cardSolvencia) cardSolvencia.style.display = (isSuperAdmin || isZonAdmin || userData?.rol === 'munadmin' || tienePermiso('estadisticas', true)) ? 'flex' : 'none';
+    if (cardSolvencia) cardSolvencia.style.display = (mostrarModuloSolvencia && (isSuperAdmin || isZonAdmin || userData?.rol === 'munadmin' || tienePermiso('estadisticas', true))) ? 'flex' : 'none';
     const btnSyncSolvGlobal = document.getElementById('btn-actualizar-solvencia-vivo');
     const btnSyncSolvMun = document.getElementById('btn-actualizar-solvencia-mun-vivo');
     if (btnSyncSolvGlobal) btnSyncSolvGlobal.style.display = (isSuperAdmin || isZonAdmin) ? 'inline-flex' : 'none';
@@ -840,7 +842,7 @@ export function initAdminDashboard(dbInstance, user) {
     if (btnSubnavMatricula) btnSubnavMatricula.style.display = tienePermiso('estadisticas') ? 'inline-flex' : 'none';
     if (btnSubnavUsuarios) btnSubnavUsuarios.style.display = tienePermiso('validacion') ? 'inline-flex' : 'none';
     if (btnSubnavAuditor) btnSubnavAuditor.style.display = (isSuperAdmin || isZonAdmin || isMunAdmin || tienePermiso('planteles', true)) ? 'inline-flex' : 'none';
-    if (btnSubnavSolvencia) btnSubnavSolvencia.style.display = (isSuperAdmin || isZonAdmin || isMunAdmin || tienePermiso('estadisticas', true)) ? 'inline-flex' : 'none';
+    if (btnSubnavSolvencia) btnSubnavSolvencia.style.display = (mostrarModuloSolvencia && (isSuperAdmin || isZonAdmin || isMunAdmin || tienePermiso('estadisticas', true))) ? 'inline-flex' : 'none';
     if (btnSubnavBd) btnSubnavBd.style.display = (isSuperAdmin || (isZonAdmin && algunSubItemVisible)) ? 'inline-flex' : 'none';
 
     // 4. Determinar la primera pestaña activa permitida

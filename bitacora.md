@@ -5938,3 +5938,21 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
   * **Validación y Aprobación:**
     - Se descartó y revirtió íntegramente cualquier mecanismo alternativo no solicitado (`envelope_429` / réplica de perfiles), manteniendo intactos `auth.js` y `main.js`.
     - Verificado el descifrado real extremo a extremo con la llave en vivo de Firestore, probado en entorno local (`http://localhost:5174/`) y aprobado explícitamente por el Super Administrador (*"Sí, satisfactorios"*).
+
+
+---
+
+### Hito: Homologación del Encabezado Global para Planteles y Planta Central, Motor de Paginación con "Separador de Libro" y Ocultación Preventiva Temporal del Módulo de Solvencia (v2.38.19)
+- **Fecha:** 2026-12-10 ~06:43 (Hora Local Venezuela).
+- **Módulos:** Interfaz Operativa Escolar y de Despacho (`webapp/index.html`, `webapp/styles.css`, `webapp/src/main.js`), Pizarra Administrativa (`webapp/src/admin.js`) y Motor de Extracción Paginada (`scripts/ejecutar_corte_nocturno.mjs`, `webapp/package.json`).
+- **Decisiones Arquitectónicas y Lógicas Inyectadas:**
+  * **Unificación del Encabezado Superior (`#user-header` homólogo a `#admin-header`):**
+    - A solicitud del Super Administrador tras auditar comparativamente en paralelo las 4 vistas por rol (`SA`, `CM`, `ZA` y `plaadmin`), se reemplazó la barra heredada `<nav class="navbar">` en `#lock-screen` por `<header id="user-header" class="admin-header">` con posicionamiento fijo `sticky`, desenfoque `backdrop-filter`, logo clicable hacia `Mi Pizarra`, denominación **SGH Panel** con cápsula `v2.38.19`, avatar circular dinámico (`actualizarHeaderUsuarioUnificado` en `main.js` asignando `DP`, `PC`, `SA`, `ZA` o `CM`), nombre completo del usuario con escalado tipográfico automático y reglas responsivas simétricas en `styles.css` (`<= 768px` y `<= 440px`).
+  * **Diagnóstico de Desfase Temporal entre Respaldo (01-Dic) y Base Viva (10-Dic) e Inyección del "Separador de Libro":**
+    - Al contrastar el plantel `OD14321419` (*Complejo Educativo Laureano Maldonado*), se verificó que la diferencia entre el tablero local (`0/10` docentes en respaldo del 01-Dic) y Modo Supervisión (`10/10` docentes en vivo el 10-Dic) respondía exclusivamente a la carga pedagógica efectuada por los directores tras el lanzamiento de `v2.38.17` (08-Dic).
+    - Para blindar la extracción masiva en vivo frente a micro-cortes de red (`ECONNRESET`) o topes temporales de las 50.000 lecturas diarias Spark, se implementó en `scripts/ejecutar_corte_nocturno.mjs`:
+      1. Caché en memoria del token OAuth2 (`_cachedAccessToken`), reutilización TLS Keep-Alive y bucle `try/catch` de 6 reintentos exponenciales por página.
+      2. Paginación determinista mediante `documents:runQuery` ordenada por clave primaria `__name__` (`limit: 300`) con cursor `startAt: { values: [{ referenceValue: lastDocName }], before: false }` (que no caduca como `nextPageToken`) y escritura atómica (`tmp` + `rename`) página a página en `scratch/.corte_checkpoint/` (fuera de Git, vigencia de 8 horas y limpieza automática `limpiarSeparadoresCorte()` al concluir), validada mediante simulación de corte y reanudación con **0 lecturas repetidas**.
+  * **Ocultación Preventiva Temporal de Solvencia RAC y Bienestar (`mostrarModuloSolvencia = false`):**
+    - Con el fin de evitar interpretaciones erróneas por parte de responsables zonales y coordinadores municipales antes de correr la foto en vivo tras el reinicio de cuota (4:00 a. m. VET), se desactivó temporalmente la visibilidad de `#card-pizarra-solvencia` y `#admin-subnav-solvencia` mediante el interruptor único `mostrarModuloSolvencia = false` en `admin.js` y `display: none` en `index.html`, conservando intacto todo el motor interno y el estampado automático `solvencia_resumen` en cada escuela.
+  * **Validación:** Evaluado y aprobado en servidor local por el Super Administrador (*"Sí, satisfactorios"*). Pendiente ejecutar el corte en vivo tras el reinicio de cuota de las 4:00 a. m. VET antes de publicar en Firebase Hosting y activar el interruptor visual de la tarjeta.
