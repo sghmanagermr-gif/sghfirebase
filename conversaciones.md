@@ -12913,3 +12913,58 @@ Creo que solo 2 están en el RAC.xlsx"
 > Ya incrementé la versión a v2.38.19 en [package.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/package.json) e [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) con compilación limpia. Ahora estoy actualizando [bitacora.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/bitacora.md), [versiones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/versiones.md) y el historial íntegro en [conversaciones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/conversaciones.md).
 > 
 > Protocolo de cierre completado satisfactoriamente para la versión v2.38.19: versión actualizada y compilada sin errores, registro técnico documentado en bitacora.md y versiones.md, historial íntegro de conversaciones respaldado en conversaciones.md y cambios subidos al repositorio remoto en GitHub (origin/main). Tal como acordamos, no se ha publicado nada en Firebase Hosting en espera del reinicio de cuota de las 4:00 a. m. para ejecutar primero el corte en vivo y luego habilitar la tarjeta de Solvencia.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Me gustaría saber si a los nuevos header de los usuarios se les puede poner unas luces navideñas que parpadeen. Claro: que no consuman la cuota de Firestore
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Sí, claro que se puede, y es un detalle precioso para diciembre!
+> 
+> Además, le doy total tranquilidad con las cuotas: **consume exactamente cero lecturas y cero escrituras en Firebase**. Las luces navideñas se dibujan directamente en el navegador como puro adorno visual (igual que el color o el borde de un botón), sin conectarse nunca a la base de datos y sin descargar imágenes pesadas.
+> 
+> ### Cómo quedarían en todos los encabezados unificados:
+> - **En todas las cuentas por igual:** Se verían idénticas en la barra superior del Súper Administrador, Zona Educativa, Coordinadores Municipales, Directores de Plantel y Planta Central.
+> - **Diseño elegante y sin estorbar:** Una guirnalda fina con pequeños bombillitos navideños (rojo, verde, dorado y azul) colgando suavemente por el borde inferior del encabezado blanco, con un parpadeo cálido y alternado que no tapa ningún texto ni el botón **Salir**, y que funciona fluido tanto en computadora como en celular.
+> - **Fácil de retirar en enero:** Quedaría lista para apagarse en un segundo cuando termine la temporada navideña.
+> 
+> ¿Me aprueba colocarlas ahora mismo en local para que las vea parpadeando en sus pantallas?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Si lo apruebo
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> ¡Listo! Ya coloqué la guirnalda de luces navideñas en todos los encabezados unificados dentro de [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [styles.css](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/styles.css):
+> 
+> - **Cero consumo en Firebase:** Funciona 100 % con estilos visuales puros del navegador, sin una sola lectura ni imagen externa.
+> - **Presente en todos los roles:** Cuelga suavemente por el borde inferior del encabezado tanto en el Súper Administrador, Zona Educativa y Coordinadores Municipales como en Directores de Plantel y Planta Central.
+> - **Parpadeo cálido y natural:** Incluye su cordón verde curvo, casquillo oscuro y bombillitos en rojo navidad, verde esmeralda, dorado cálido y azul hielo que parpadean a distintos ritmos sin estorbar ningún botón, adaptándose también a pantallas de teléfono (y con un interruptor listo para apagarlas en un segundo en enero).
+> 
+> Ya puede recargar sus ventanas abiertas en local para verlas encendidas.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, satisfactorios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Ya incrementé la versión a v2.38.20 en [package.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/package.json) e [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) con compilación limpia. Ahora estoy actualizando [bitacora.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/bitacora.md), [versiones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/versiones.md) y [conversaciones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/conversaciones.md).
+> 
+> Protocolo de cierre completado satisfactoriamente para la versión v2.38.20: versión actualizada y compilada sin errores, registro técnico documentado en bitacora.md y versiones.md, historial íntegro de conversaciones respaldado en conversaciones.md y cambios subidos al repositorio remoto en GitHub (origin/main), manteniendo sin cambios el entorno en vivo de Firebase Hosting hasta que usted indique el momento de publicar.

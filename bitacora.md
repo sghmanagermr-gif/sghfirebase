@@ -5956,3 +5956,16 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
   * **Ocultación Preventiva Temporal de Solvencia RAC y Bienestar (`mostrarModuloSolvencia = false`):**
     - Con el fin de evitar interpretaciones erróneas por parte de responsables zonales y coordinadores municipales antes de correr la foto en vivo tras el reinicio de cuota (4:00 a. m. VET), se desactivó temporalmente la visibilidad de `#card-pizarra-solvencia` y `#admin-subnav-solvencia` mediante el interruptor único `mostrarModuloSolvencia = false` en `admin.js` y `display: none` en `index.html`, conservando intacto todo el motor interno y el estampado automático `solvencia_resumen` en cada escuela.
   * **Validación:** Evaluado y aprobado en servidor local por el Super Administrador (*"Sí, satisfactorios"*). Pendiente ejecutar el corte en vivo tras el reinicio de cuota de las 4:00 a. m. VET antes de publicar en Firebase Hosting y activar el interruptor visual de la tarjeta.
+
+
+---
+
+### Hito: Ambientación de Luces Navideñas Animadas Zero-Cost en Encabezados Globales Unificados (v2.38.20)
+- **Fecha:** 2026-12-10 ~06:50 (Hora Local Venezuela).
+- **Módulos:** Capa de Presentación Global (`webapp/index.html`, `webapp/styles.css`, `webapp/package.json`).
+- **Decisiones Arquitectónicas y Lógicas Inyectadas:**
+  * **Renderizado Puro CSS / SVG Inline (Consumo 0 en Cloud Firestore):**
+    - Se inyectó el contenedor decorativo `<div class="sgh-luces-navidad" aria-hidden="true">` en el borde inferior de `#admin-header` y `#user-header`, con `pointer-events: none` para no interferir con ningún clic o control de navegación y `overflow: hidden` propio para impedir cualquier barra de desplazamiento horizontal en dispositivos móviles.
+    - Se habilitó `overflow: visible !important` en `#admin-header` y `#user-header` (incluyendo `@media (max-width: 768px)`) y se ajustó la separación superior del contenido (`margin-bottom: 24px` / `padding-top: 24px`) para que el halo luminoso de los bombillos luzca nítido sobre la barra de subnavegación.
+    - Se diseñaron 4 familias cromáticas con gradiente radial especular (`parpadeoRojoNavidad`, `parpadeoVerdeNavidad`, `parpadeoDoradoNavidad`, `parpadeoAzulNavidad`) y desfases cruzados (`nth-child(4n+k)` y `nth-child(3n)`), reduciendo la densidad a la mitad en pantallas `<= 640px` y dejando preparado el selector maestro `body.sin-luces-navidad .sgh-luces-navidad { display: none !important; }` para desactivarlas al cierre de la temporada decembrina.
+  * **Validación:** Evaluado visualmente en vivo en entorno local y aprobado explícitamente por el Super Administrador (*"Sí, satisfactorios"*).

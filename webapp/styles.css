@@ -705,8 +705,9 @@ html, body {
   h2 { font-size: 1.35rem !important; }
   .navbar { padding: 10px 14px !important; }
 
-  /* Cabecera del Panel Admin en móviles: sin desborde y botón Salir siempre visible */
+  /* Cabecera del Panel Admin y Usuarios en móviles: sin desborde y con guirnalda visible */
   #admin-header,
+  #user-header,
   header {
     position: sticky !important;
     top: 0 !important;
@@ -716,7 +717,7 @@ html, body {
     width: 100% !important;
     max-width: 100vw !important;
     box-sizing: border-box !important;
-    overflow: hidden !important;
+    overflow: visible !important;
   }
 
   #btn-hamburger {
@@ -1152,4 +1153,156 @@ html, body {
   border-bottom: 3px solid #0284c7;
   font-weight: 700;
   background: #ffffff;
+}
+
+/* ==========================================================================
+   GUIRNALDA DE LUCES NAVIDEÑAS EN ENCABEZADOS UNIFICADOS (100% CSS / 0 LECTURAS)
+   Para desactivar al finalizar la temporada: añadir clase "sin-luces-navidad" al body
+   ========================================================================== */
+body.sin-luces-navidad .sgh-luces-navidad {
+  display: none !important;
+}
+
+#admin-header,
+#user-header {
+  overflow: visible !important;
+}
+
+#user-header {
+  margin-bottom: 24px !important;
+}
+
+#admin-main {
+  padding-top: 24px !important;
+}
+
+.sgh-luces-navidad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  height: 20px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 0 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+/* Cordón verde curvo continuo a lo largo del borde inferior del header */
+.sgh-luces-navidad::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='6' viewBox='0 0 56 6'%3E%3Cpath d='M0 1 Q 28 6 56 1' fill='none' stroke='%23166534' stroke-width='1.35' stroke-opacity='0.72'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-size: 56px 6px;
+}
+
+.sgh-luces-navidad span {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 11px;
+  margin-top: 3px;
+  border-radius: 50% 50% 58% 58%;
+  flex-shrink: 0;
+}
+
+/* Casquillo metálico superior del bombillito */
+.sgh-luces-navidad span::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 3px;
+  background: #1e293b;
+  border-radius: 1px 1px 0 0;
+}
+
+/* 1. Rojo Navidad */
+.sgh-luces-navidad span:nth-child(4n + 1) {
+  background: radial-gradient(circle at 32% 28%, #fecaca 0%, #ef4444 45%, #b91c1c 100%);
+  animation: parpadeoRojoNavidad 1.9s infinite ease-in-out;
+}
+
+/* 2. Verde Esmeralda */
+.sgh-luces-navidad span:nth-child(4n + 2) {
+  background: radial-gradient(circle at 32% 28%, #bbf7d0 0%, #10b981 45%, #047857 100%);
+  animation: parpadeoVerdeNavidad 2.2s infinite ease-in-out 0.45s;
+}
+
+/* 3. Dorado Cálido */
+.sgh-luces-navidad span:nth-child(4n + 3) {
+  background: radial-gradient(circle at 32% 28%, #fef9c3 0%, #facc15 45%, #d97706 100%);
+  animation: parpadeoDoradoNavidad 1.75s infinite ease-in-out 0.9s;
+}
+
+/* 4. Azul Hielo */
+.sgh-luces-navidad span:nth-child(4n + 4) {
+  background: radial-gradient(circle at 32% 28%, #dbeafe 0%, #3b82f6 45%, #1d4ed8 100%);
+  animation: parpadeoAzulNavidad 2.35s infinite ease-in-out 1.3s;
+}
+
+/* Desfase adicional cada 3 bombillos para parpadeo natural orgánico */
+.sgh-luces-navidad span:nth-child(3n) {
+  animation-delay: 0.7s;
+}
+
+@keyframes parpadeoRojoNavidad {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 2px 8px 2px rgba(239, 68, 68, 0.8), 0 0 3px rgba(254, 202, 202, 0.9);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 1px 3px 0 rgba(239, 68, 68, 0.2);
+  }
+}
+
+@keyframes parpadeoVerdeNavidad {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 2px 8px 2px rgba(16, 185, 129, 0.8), 0 0 3px rgba(187, 247, 208, 0.9);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 1px 3px 0 rgba(16, 185, 129, 0.2);
+  }
+}
+
+@keyframes parpadeoDoradoNavidad {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 2px 9px 2px rgba(250, 204, 21, 0.88), 0 0 4px rgba(254, 249, 195, 0.95);
+  }
+  50% {
+    opacity: 0.38;
+    box-shadow: 0 1px 3px 0 rgba(245, 158, 11, 0.22);
+  }
+}
+
+@keyframes parpadeoAzulNavidad {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 2px 8px 2px rgba(59, 130, 246, 0.8), 0 0 3px rgba(219, 234, 254, 0.9);
+  }
+  50% {
+    opacity: 0.35;
+    box-shadow: 0 1px 3px 0 rgba(59, 130, 246, 0.2);
+  }
+}
+
+@media (max-width: 640px) {
+  .sgh-luces-navidad span:nth-child(even) {
+    display: none;
+  }
 }

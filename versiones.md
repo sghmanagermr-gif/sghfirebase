@@ -4,6 +4,15 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.20 (10 de Diciembre de 2026)
+
+- **Guirnalda de Luces Navideñas Animadas Zero-Cost en Todos los Encabezados Unificados (`index.html`, `styles.css`, `package.json`):**
+  - **Ambientación Navideña Institucional 100% CSS (0 Lecturas de Firestore / 0 Recursos Externos):**
+    - Se incorporó la guirnalda luminosa `.sgh-luces-navidad` en el borde inferior de ambos encabezados globales (`#admin-header` para `superadmin`, `zonadmin` y `munadmin`; `#user-header` para `plaadmin` y `plantadmin`), compuesta por cordón verde curvo continuo en SVG embebido, casquillos metálicos superiores y 24 bombillos de cristal en cuatro tonos festivos (rojo navidad, verde esmeralda, dorado cálido y azul hielo) con animaciones de parpadeo desfasadas y no intrusivas (`pointer-events: none`).
+    - Se añadieron reglas responsivas para pantallas móviles (`<= 640px`, espaciando los bombillos sin provocar desborde horizontal) e interruptor estacional inmediato (`body.sin-luces-navidad`) para su retiro en enero con un solo cambio de clase.
+
+---
+
 ### v2.38.19 (10 de Diciembre de 2026)
 
 - **Unificación del Encabezado Global para Directores y Planta Central, Motor de Paginación con "Separador de Libro" en Corte Nocturno y Ocultación Preventiva Temporal de la Tarjeta de Solvencia (`index.html`, `styles.css`, `main.js`, `admin.js`, `ejecutar_corte_nocturno.mjs`, `package.json`):**
