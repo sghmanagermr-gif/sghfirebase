@@ -4,6 +4,24 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.18 (10 de Diciembre de 2026)
+
+- **Tablero de Solvencia RAC y Bienestar Social, Sello en Portada de Plantel, Descargas Excel Diferenciadas por Rol desde Corte Nocturno Cifrado y Automatización Diaria 11:00 p. m. (`index.html`, `admin.js`, `personalWizard.js`, `corteNocturnoClient.js`, `style.css`, `ejecutar_corte_nocturno.mjs`, `corte_nocturno.yml`, `package.json`):**
+  - **Octava Tarjeta y Tablero Analítico de Solvencia RAC y Bienestar Social (0 Lecturas Base):**
+    - Se incorporó en el octavo espacio de la Pizarra principal y en la barra superior de subnavegación administrativa el módulo **Solvencia RAC y Bienestar**, disponible para `superadmin` y `zonadmin` (con cobertura sobre los 23 municipios y `PLANTA CENTRAL`) y para `munadmin` (acotado estrictamente a su municipio asignado).
+    - **Nivel 1 (Vista de Municipios):** tres indicadores globales de instituciones 100% solventes, avance del Detalle Pedagógico RAC en docentes frente a aula y avance de Datos de Bienestar Social en todo el personal, acompañados de filtros rápidos (`Todos`, `Con Pendientes`, `100% Solventes`), buscador y tarjetas con barras de progreso por jurisdicción.
+    - **Nivel 2 (Planteles del Municipio y Reporte para WhatsApp):** cuadrícula detallada de escuelas con 5 filtros directos (`🚨 Pendientes (cualquiera)`, `⚠️ Falta RAC Pedagógico`, `⚠️ Falta Bienestar Social`, `✅ 100 % Solventes en ambos`, `📋 Todos`), selector por dependencia ministerial, buscador por nombre/parroquia/DEA y botón **`📲 Copiar listado para WhatsApp`** que genera y copia al portapapeles un informe estructurado en viñetas por dependencia listo para enviar a coordinadores y supervisores.
+  - **Sello Automático en la Portada de cada Escuela (`solvencia_resumen`) y Botón `🔄 Actualizar en Vivo`:**
+    - En `personalWizard.js`, al registrar, editar o desincorporar un funcionario, el sistema calcula `calcularSelloSolvenciaPlantel` en memoria y estampa `solvencia_resumen` en la misma escritura existente de `planteles/{dea}` (0 lecturas y 0 escrituras adicionales).
+    - Para usuarios `zonadmin` y `superadmin`, se habilitó el botón **`🔄 Actualizar en Vivo`** tanto a nivel estadal (consultando únicamente las ~1.227 portadas de `planteles`) como a nivel de un municipio específico (~15 a 118 portadas), superponiendo en memoria cualquier cambio del día sobre el Corte Nocturno sin leer los 28.795 expedientes de `cargos_personal`.
+  - **Descargas Excel Diferenciadas por Rol y Paquetes Cifrados del Corte Nocturno (`AES-256-GCM + GZIP`):**
+    - Se desarrolló `scripts/ejecutar_corte_nocturno.mjs` y el cliente WebCrypto `webapp/src/corteNocturnoClient.js`, generando paquetes estáticos comprimidos y cifrados por jurisdicción (`webapp/public/corte_nocturno/*.bin` + `manifiesto.json`) con las 71 columnas canónicas (incluidas las 7 columnas pedagógicas del RAC), cuya llave de 256 bits permanece resguardada únicamente en Firestore (`configuracion/corte_nocturno`).
+    - Los directores de planteles/despachos (`plaadmin` / `plantadmin`) y coordinadores municipales (`munadmin`) descargan sus nóminas Excel directamente desde el **Corte Nocturno** con 0 lecturas de nómina, mientras que los usuarios de Zona Educativa (`zonadmin`) y `superadmin` disponen de ambas opciones explícitas: **`⚡ Descargar Corte Nocturno (.xlsx)`** y **`🔄 Descargar en Vivo al minuto`**.
+  - **Automatización Diaria a las 11:00 p. m. Hora de Venezuela (`.github/workflows/corte_nocturno.yml`):**
+    - Se configuró el flujo automatizado en GitHub Actions programado diariamente a las **11:00 p. m. VET** (`0 3 * * *` UTC) con ventana automática de respaldo a las **4:15 a. m. VET** (`15 8 * * *` UTC, que se omite con 0 lecturas si el corte de las 11:00 p. m. ya está vigente) y ejecución manual bajo demanda.
+
+---
+
 ### v2.38.17 (8 de Diciembre de 2026)
 
 - **Módulo de Detalle de Función Pedagógica RAC (7 Columnas Oficiales), Soporte Multi-Asignatura y Semáforos de Integridad Pedagógica y de Bienestar Social (`index.html`, `personalWizard.js`, `admin.js`, `main.js`, `style.css`, `package.json`):**

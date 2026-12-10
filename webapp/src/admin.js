@@ -4,6 +4,7 @@ import * as XLSX from 'xlsx';
 import { showToast, showAlert } from './uiUtils.js';
 import { getMunicipios, getParroquias, normalizarMunicipio, getVariantesMunicipio } from './geografia.js';
 import { sonTurnosCoincidentes, obtenerColumnasExcelRacPedagogico } from './personalWizard.js';
+import { obtenerFilasDesdeCorteNocturno, obtenerInfoManifiestoCorteNocturno, formatearFechaCorteLegible } from './corteNocturnoClient.js';
 
 function normTextoAlerta(valor) {
   return String(valor || '')
@@ -645,11 +646,17 @@ export function initAdminDashboard(dbInstance, user) {
     const cardDespliegue = document.getElementById('card-pizarra-despliegue');
     const cardAspiradora = document.getElementById('card-pizarra-aspiradora');
     const cardCorteSheets = document.getElementById('card-pizarra-corte-sheets');
+    const cardSolvencia = document.getElementById('card-pizarra-solvencia');
 
     if (btnHeaderPizarra) btnHeaderPizarra.style.cursor = tienePermiso('estadisticas') ? 'pointer' : 'default';
     if (cardUsuarios) cardUsuarios.style.cursor = tienePermiso('validacion') ? 'pointer' : 'default';
     if (cardPlanteles) cardPlanteles.style.cursor = tienePermiso('planteles') ? 'pointer' : 'default';
     if (cardCorteSheets) cardCorteSheets.style.display = isSuperAdmin ? 'flex' : 'none';
+    if (cardSolvencia) cardSolvencia.style.display = (isSuperAdmin || isZonAdmin || userData?.rol === 'munadmin' || tienePermiso('estadisticas', true)) ? 'flex' : 'none';
+    const btnSyncSolvGlobal = document.getElementById('btn-actualizar-solvencia-vivo');
+    const btnSyncSolvMun = document.getElementById('btn-actualizar-solvencia-mun-vivo');
+    if (btnSyncSolvGlobal) btnSyncSolvGlobal.style.display = (isSuperAdmin || isZonAdmin) ? 'inline-flex' : 'none';
+    if (btnSyncSolvMun) btnSyncSolvMun.style.display = (isSuperAdmin || isZonAdmin) ? 'inline-flex' : 'none';
     if (cardAuditorCedula) cardAuditorCedula.style.display = (isSuperAdmin || isZonAdmin || userData?.rol === 'munadmin' || tienePermiso('planteles', true)) ? 'flex' : 'none';
     const btnModoEscanerAlertas = document.getElementById('btn-modo-auditor-escaner');
     if (btnModoEscanerAlertas) {
@@ -805,6 +812,7 @@ export function initAdminDashboard(dbInstance, user) {
     const btnSubnavMatricula = document.getElementById('admin-subnav-matricula');
     const btnSubnavUsuarios = document.getElementById('admin-subnav-usuarios');
     const btnSubnavAuditor = document.getElementById('admin-subnav-auditor');
+    const btnSubnavSolvencia = document.getElementById('admin-subnav-solvencia');
     const btnSubnavBd = document.getElementById('admin-subnav-bd');
 
     if (badgeSubnav) {
@@ -832,6 +840,7 @@ export function initAdminDashboard(dbInstance, user) {
     if (btnSubnavMatricula) btnSubnavMatricula.style.display = tienePermiso('estadisticas') ? 'inline-flex' : 'none';
     if (btnSubnavUsuarios) btnSubnavUsuarios.style.display = tienePermiso('validacion') ? 'inline-flex' : 'none';
     if (btnSubnavAuditor) btnSubnavAuditor.style.display = (isSuperAdmin || isZonAdmin || isMunAdmin || tienePermiso('planteles', true)) ? 'inline-flex' : 'none';
+    if (btnSubnavSolvencia) btnSubnavSolvencia.style.display = (isSuperAdmin || isZonAdmin || isMunAdmin || tienePermiso('estadisticas', true)) ? 'inline-flex' : 'none';
     if (btnSubnavBd) btnSubnavBd.style.display = (isSuperAdmin || (isZonAdmin && algunSubItemVisible)) ? 'inline-flex' : 'none';
 
     // 4. Determinar la primera pestaña activa permitida
@@ -891,6 +900,8 @@ export function initAdminDashboard(dbInstance, user) {
       activeBtnId = 'admin-subnav-usuarios';
     } else if (targetTabId === 'admin-tab-auditor-cedula') {
       activeBtnId = 'admin-subnav-auditor';
+    } else if (targetTabId === 'admin-tab-solvencia' || targetTabId === 'admin-tab-solvencia-municipio') {
+      activeBtnId = 'admin-subnav-solvencia';
     } else if (['admin-tab-bd', 'admin-tab-planes', 'admin-tab-listas', 'admin-tab-aspiradora', 'admin-tab-despliegue'].includes(targetTabId)) {
       activeBtnId = 'admin-subnav-bd';
     }
@@ -928,6 +939,14 @@ export function initAdminDashboard(dbInstance, user) {
       }
     }
 
+    if (targetTabId === 'admin-tab-solvencia' && isMun) {
+      const munAsignado = normalizarMunicipio(activeUser?.jerarquia?.municipio || activeUser?.municipio || '');
+      if (munAsignado && window._cacheResumenData) {
+        abrirDetalleSolvenciaMunicipio(munAsignado, window._cacheResumenData);
+        return;
+      }
+    }
+
     document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
     const targetElem = document.getElementById(targetTabId);
     if (targetElem) targetElem.classList.add('active');
@@ -940,6 +959,8 @@ export function initAdminDashboard(dbInstance, user) {
       renderDiscriminacionPersonalCompleta(window._cacheResumenData);
     } else if (targetTabId === 'admin-tab-estatus-matricula' && window._cacheResumenData && typeof renderEstatusMatriculaCompleto === 'function') {
       renderEstatusMatriculaCompleto(window._cacheResumenData);
+    } else if (targetTabId === 'admin-tab-solvencia' && window._cacheResumenData && typeof renderSolvenciaCompleta === 'function') {
+      renderSolvenciaCompleta(window._cacheResumenData);
     } else if (targetTabId === 'admin-tab-auditor-cedula') {
       setTimeout(() => document.getElementById('inp-auditor-cedula')?.focus(), 100);
     } else if (targetTabId === 'admin-tab-despliegue' && typeof loadConfig === 'function') {
@@ -1284,6 +1305,64 @@ export function initAdminDashboard(dbInstance, user) {
       actualizarAdminSubnavActivo('admin-tab-bd');
       const adminMain = document.getElementById('admin-main');
       if (adminMain) adminMain.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Tarjeta "Solvencia RAC y Bienestar" (8va Tarjeta en la Pizarra)
+  const cardPizarraSolvencia = document.getElementById('card-pizarra-solvencia');
+  if (cardPizarraSolvencia && !cardPizarraSolvencia._hasNavListener) {
+    cardPizarraSolvencia._hasNavListener = true;
+    cardPizarraSolvencia.addEventListener('click', () => {
+      document.querySelectorAll('.sidebar-btn').forEach(b => {
+        if (!b.classList.contains('accordion-btn')) b.classList.remove('active');
+      });
+      if (typeof window.cambiarAdminTab === 'function') {
+        window.cambiarAdminTab('admin-tab-solvencia');
+      }
+    });
+  }
+
+  const btnVolverMunicipiosSolvencia = document.getElementById('btn-volver-municipios-solvencia');
+  if (btnVolverMunicipiosSolvencia && !btnVolverMunicipiosSolvencia._hasListener) {
+    btnVolverMunicipiosSolvencia._hasListener = true;
+    btnVolverMunicipiosSolvencia.addEventListener('click', () => {
+      const activeUser = window.sgh_user_data || userData;
+      if (activeUser?.rol === 'munadmin') return;
+      document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+      const tabSolv = document.getElementById('admin-tab-solvencia');
+      if (tabSolv) tabSolv.classList.add('active');
+      actualizarAdminSubnavActivo('admin-tab-solvencia');
+      if (window._cacheResumenData) {
+        renderSolvenciaCompleta(window._cacheResumenData);
+      }
+      const adminMain = document.getElementById('admin-main');
+      if (adminMain) adminMain.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  const btnActualizarSolvVivo = document.getElementById('btn-actualizar-solvencia-vivo');
+  if (btnActualizarSolvVivo && !btnActualizarSolvVivo._hasListener) {
+    btnActualizarSolvVivo._hasListener = true;
+    btnActualizarSolvVivo.addEventListener('click', () => {
+      actualizarSolvenciaEnVivo(null);
+    });
+  }
+
+  const btnActualizarSolvMunVivo = document.getElementById('btn-actualizar-solvencia-mun-vivo');
+  if (btnActualizarSolvMunVivo && !btnActualizarSolvMunVivo._hasListener) {
+    btnActualizarSolvMunVivo._hasListener = true;
+    btnActualizarSolvMunVivo.addEventListener('click', () => {
+      if (window._munActualSolvencia) {
+        actualizarSolvenciaEnVivo(window._munActualSolvencia);
+      }
+    });
+  }
+
+  const btnCopiarWhatsappSolv = document.getElementById('btn-copiar-whatsapp-solvencia');
+  if (btnCopiarWhatsappSolv && !btnCopiarWhatsappSolv._hasListener) {
+    btnCopiarWhatsappSolv._hasListener = true;
+    btnCopiarWhatsappSolv.addEventListener('click', () => {
+      copiarReporteWhatsappSolvenciaActual();
     });
   }
 
@@ -1773,6 +1852,835 @@ export function initAdminDashboard(dbInstance, user) {
     if (selFiltro && !selFiltro._hasListener) {
       selFiltro._hasListener = true;
       selFiltro.addEventListener('change', aplicarFiltrosPlanteles);
+    }
+  }
+
+  // --- MOTOR VISUAL DE SOLVENCIA RAC PEDAGÓGICO Y BIENESTAR SOCIAL (Zero-Cost + Sello en Vivo) ---
+  function obtenerColorDependenciaBadge(depRaw) {
+    const d = normalizarDep(depRaw);
+    if (d === 'ESTADAL') return { bg: '#fef3c7', text: '#92400e', border: '#fcd34d' };
+    if (d === 'MUNICIPAL') return { bg: '#e0e7ff', text: '#3730a3', border: '#c7d2fe' };
+    if (d === 'AUTONOMA') return { bg: '#f3e8ff', text: '#6b21a8', border: '#d8b4fe' };
+    if (d === 'SUBVENCIONADA') return { bg: '#fce7f3', text: '#9d174d', border: '#fbcfe8' };
+    if (d === 'PRIVADA') return { bg: '#f1f5f9', text: '#334155', border: '#cbd5e1' };
+    return { bg: '#eff6ff', text: '#1d4ed8', border: '#bfdbfe' };
+  }
+
+  function obtenerDatosSolvenciaJurisdiccion(resumenData, munInput) {
+    if (!resumenData?.porMunicipio) return null;
+    const clean = String(munInput || '').trim().toUpperCase();
+    if (clean === 'PLANTA CENTRAL' || clean === 'PLANTA_CENTRAL') {
+      return resumenData.porMunicipio['PLANTA CENTRAL']?.solvencia || resumenData.porMunicipio['PLANTA_CENTRAL']?.solvencia || null;
+    }
+    const dMun = getDatosMunicipio(resumenData, clean);
+    return dMun?.solvencia || resumenData.porMunicipio[clean]?.solvencia || resumenData.porMunicipio[normalizarMunicipio(clean)]?.solvencia || null;
+  }
+
+  function actualizarTarjetaPizarraSolvencia(resumenData, filtroMun = null) {
+    const elNum = document.getElementById('stat-solvencia');
+    const elDesc = document.getElementById('stat-solvencia-desc');
+    if (!elNum) return;
+
+    const solv = filtroMun
+      ? obtenerDatosSolvenciaJurisdiccion(resumenData, filtroMun)
+      : resumenData?.global?.solvencia;
+
+    if (!solv || !solv.plantelesTotal) {
+      elNum.textContent = 'Consultar';
+      if (elDesc) elDesc.textContent = 'Avance pedagógico y social';
+      return;
+    }
+
+    const tot = Number(solv.plantelesTotal || 0);
+    const ok = Number(solv.plantelesSolventesAmbos || 0);
+    const porc = tot > 0 ? ((ok / tot) * 100).toFixed(1) : '0.0';
+    elNum.textContent = `${porc}%`;
+    elNum.style.color = (ok === tot && tot > 0) ? '#059669' : '#d97706';
+    if (elDesc) {
+      elDesc.textContent = `${ok} de ${tot} al 100% (RAC y Bienestar)`;
+    }
+  }
+
+  function recalcularTotalesSolvenciaResumen(resumenData) {
+    if (!resumenData?.porMunicipio) return;
+
+    const listaJurisdiccionesCanonica = [...getMunicipios(), 'PLANTA CENTRAL'];
+    const nuevoGlobal = {
+      plantelesTotal: 0,
+      plantelesConPersonal: 0,
+      plantelesSinPersonal: 0,
+      plantelesSolventesAmbos: 0,
+      plantelesPendientesCualquiera: 0,
+      plantelesPendientesRac: 0,
+      plantelesPendientesBienestar: 0,
+      totalDocentesAula: 0,
+      docentesRacCompletos: 0,
+      docentesRacPendientes: 0,
+      totalFuncionarios: 0,
+      funcionariosBienestarCompletos: 0,
+      funcionariosBienestarPendientes: 0
+    };
+
+    listaJurisdiccionesCanonica.forEach(munKey => {
+      const mObj = resumenData.porMunicipio[munKey];
+      if (!mObj?.solvencia) return;
+      const arr = Array.isArray(mObj.solvencia.planteles) ? mObj.solvencia.planteles : [];
+      arr.sort((a, b) => String(a.nombre || '').localeCompare(String(b.nombre || '')));
+
+      const sMun = {
+        plantelesTotal: 0,
+        plantelesConPersonal: 0,
+        plantelesSinPersonal: 0,
+        plantelesSolventesAmbos: 0,
+        plantelesPendientesCualquiera: 0,
+        plantelesPendientesRac: 0,
+        plantelesPendientesBienestar: 0,
+        totalDocentesAula: 0,
+        docentesRacCompletos: 0,
+        docentesRacPendientes: 0,
+        totalFuncionarios: 0,
+        funcionariosBienestarCompletos: 0,
+        funcionariosBienestarPendientes: 0,
+        planteles: arr
+      };
+
+      arr.forEach(p => {
+        sMun.plantelesTotal++;
+        if (p.sinPersonal) sMun.plantelesSinPersonal++;
+        else sMun.plantelesConPersonal++;
+
+        if (p.solventeAmbos) sMun.plantelesSolventesAmbos++;
+        else sMun.plantelesPendientesCualquiera++;
+
+        if (!p.esPlanta && (p.sinPersonal || !p.solventeRac)) sMun.plantelesPendientesRac++;
+        if (p.sinPersonal || !p.solventeBienestar) sMun.plantelesPendientesBienestar++;
+
+        sMun.totalDocentesAula += Number(p.docentesAula || 0);
+        sMun.docentesRacCompletos += Number(p.racCompletos || 0);
+        sMun.docentesRacPendientes += Number(p.racPendientes || 0);
+        sMun.totalFuncionarios += Number(p.totalPersonal || 0);
+        sMun.funcionariosBienestarCompletos += Number(p.bienCompletos || 0);
+        sMun.funcionariosBienestarPendientes += Number(p.bienPendientes || 0);
+      });
+
+      mObj.solvencia = sMun;
+
+      nuevoGlobal.plantelesTotal += sMun.plantelesTotal;
+      nuevoGlobal.plantelesConPersonal += sMun.plantelesConPersonal;
+      nuevoGlobal.plantelesSinPersonal += sMun.plantelesSinPersonal;
+      nuevoGlobal.plantelesSolventesAmbos += sMun.plantelesSolventesAmbos;
+      nuevoGlobal.plantelesPendientesCualquiera += sMun.plantelesPendientesCualquiera;
+      nuevoGlobal.plantelesPendientesRac += sMun.plantelesPendientesRac;
+      nuevoGlobal.plantelesPendientesBienestar += sMun.plantelesPendientesBienestar;
+      nuevoGlobal.totalDocentesAula += sMun.totalDocentesAula;
+      nuevoGlobal.docentesRacCompletos += sMun.docentesRacCompletos;
+      nuevoGlobal.docentesRacPendientes += sMun.docentesRacPendientes;
+      nuevoGlobal.totalFuncionarios += sMun.totalFuncionarios;
+      nuevoGlobal.funcionariosBienestarCompletos += sMun.funcionariosBienestarCompletos;
+      nuevoGlobal.funcionariosBienestarPendientes += sMun.funcionariosBienestarPendientes;
+    });
+
+    if (resumenData.global) {
+      resumenData.global.solvencia = nuevoGlobal;
+    }
+  }
+
+  function renderSolvenciaCompleta(resumenData, filtroMun = null) {
+    if (!resumenData) return;
+    window._cacheResumenData = resumenData;
+
+    const activeUser = window.sgh_user_data || userData;
+    const esMunAdminStrict = (activeUser?.rol === 'munadmin');
+    const esZonaOSuper = (activeUser?.rol === 'superadmin' || activeUser?.rol === 'admin' || activeUser?.rol === 'zonadmin');
+    const munAsignado = normalizarMunicipio(activeUser?.jerarquia?.municipio || activeUser?.municipio || '');
+    if (esMunAdminStrict && munAsignado) {
+      filtroMun = munAsignado;
+    }
+
+    const btnVivoGlobal = document.getElementById('btn-actualizar-solvencia-vivo');
+    if (btnVivoGlobal) btnVivoGlobal.style.display = esZonaOSuper ? 'inline-flex' : 'none';
+
+    const badgeOrigen = document.getElementById('badge-origen-solvencia-global');
+    if (badgeOrigen) {
+      if (resumenData._ultimaSyncVivo) {
+        badgeOrigen.style.background = '#e0f2fe';
+        badgeOrigen.style.color = '#0369a1';
+        badgeOrigen.style.borderColor = '#bae6fd';
+        badgeOrigen.textContent = `⚡ Actualizado en Vivo: ${formatearFechaCorteLegible(resumenData._ultimaSyncVivo)}`;
+      } else {
+        badgeOrigen.style.background = '#f0fdf4';
+        badgeOrigen.style.color = '#166534';
+        badgeOrigen.style.borderColor = '#bbf7d0';
+        badgeOrigen.textContent = `🌙 Corte Nocturno: ${formatearFechaCorteLegible(resumenData.fecha_corte || resumenData.fecha_generacion)}`;
+      }
+    }
+
+    const solvFuente = (filtroMun ? obtenerDatosSolvenciaJurisdiccion(resumenData, filtroMun) : resumenData.global?.solvencia) || {
+      plantelesTotal: 0,
+      plantelesSolventesAmbos: 0,
+      plantelesPendientesCualquiera: 0,
+      plantelesPendientesRac: 0,
+      plantelesPendientesBienestar: 0,
+      totalDocentesAula: 0,
+      docentesRacCompletos: 0,
+      docentesRacPendientes: 0,
+      totalFuncionarios: 0,
+      funcionariosBienestarCompletos: 0,
+      funcionariosBienestarPendientes: 0
+    };
+
+    const totPl = Number(solvFuente.plantelesTotal || 0);
+    const solvPl = Number(solvFuente.plantelesSolventesAmbos || 0);
+    const pendPl = Number(solvFuente.plantelesPendientesCualquiera || Math.max(0, totPl - solvPl));
+    const porcAmbos = totPl > 0 ? ((solvPl / totPl) * 100).toFixed(1) : '0.0';
+
+    const totDoc = Number(solvFuente.totalDocentesAula || 0);
+    const compDoc = Number(solvFuente.docentesRacCompletos || 0);
+    const pendDoc = Number(solvFuente.docentesRacPendientes || Math.max(0, totDoc - compDoc));
+    const porcRac = totDoc > 0 ? ((compDoc / totDoc) * 100).toFixed(1) : '0.0';
+
+    const totFunc = Number(solvFuente.totalFuncionarios || 0);
+    const compBien = Number(solvFuente.funcionariosBienestarCompletos || 0);
+    const pendBien = Number(solvFuente.funcionariosBienestarPendientes || Math.max(0, totFunc - compBien));
+    const porcBien = totFunc > 0 ? ((compBien / totFunc) * 100).toFixed(1) : '0.0';
+
+    const elDescHeader = document.getElementById('admin-solvencia-desc');
+    if (elDescHeader) {
+      elDescHeader.textContent = filtroMun
+        ? `Avance del Detalle Pedagógico RAC y Datos de Bienestar Social en ${filtroMun}.`
+        : 'Control consolidado del Detalle Pedagógico RAC y Datos de Bienestar Social en los 23 municipios y Planta Central.';
+    }
+
+    const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    setTxt('stat-solv-ambos-num', `${solvPl.toLocaleString()} / ${totPl.toLocaleString()}`);
+    setTxt('stat-solv-ambos-porc', `${porcAmbos}%`);
+    setTxt('stat-solv-ambos-sub', `${pendPl.toLocaleString()} instituciones con registros pendientes`);
+
+    setTxt('stat-solv-rac-porc', `${porcRac}%`);
+    setTxt('stat-solv-rac-conteo', `${compDoc.toLocaleString()} de ${totDoc.toLocaleString()} docentes`);
+    setTxt('stat-solv-rac-sub', `Faltan ${pendDoc.toLocaleString()} docentes en ${Number(solvFuente.plantelesPendientesRac || 0).toLocaleString()} escuelas`);
+
+    setTxt('stat-solv-bien-porc', `${porcBien}%`);
+    setTxt('stat-solv-bien-conteo', `${compBien.toLocaleString()} de ${totFunc.toLocaleString()} trabajadores`);
+    setTxt('stat-solv-bien-sub', `Faltan ${pendBien.toLocaleString()} trabajadores en ${Number(solvFuente.plantelesPendientesBienestar || 0).toLocaleString()} instituciones`);
+
+    const gridMun = document.getElementById('grid-solvencia-municipios');
+    if (!gridMun) return;
+
+    const listaJurisdicciones = (esMunAdminStrict && filtroMun)
+      ? [filtroMun]
+      : (filtroMun ? [filtroMun] : [...getMunicipios(), ...(resumenData.porMunicipio?.['PLANTA CENTRAL'] ? ['PLANTA CENTRAL'] : [])]);
+
+    window._filtroEstadoMunSolvencia = window._filtroEstadoMunSolvencia || 'TODOS';
+
+    function pintarTarjetasMunicipiosSolvencia() {
+      gridMun.innerHTML = '';
+      const q = (document.getElementById('inp-buscar-mun-solvencia')?.value || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const estadoFiltro = window._filtroEstadoMunSolvencia || 'TODOS';
+      let visibles = 0;
+
+      listaJurisdicciones.forEach(m => {
+        const dSolv = obtenerDatosSolvenciaJurisdiccion(resumenData, m) || {
+          plantelesTotal: 0,
+          plantelesSolventesAmbos: 0,
+          plantelesPendientesCualquiera: 0,
+          plantelesPendientesRac: 0,
+          plantelesPendientesBienestar: 0,
+          totalDocentesAula: 0,
+          docentesRacCompletos: 0,
+          totalFuncionarios: 0,
+          funcionariosBienestarCompletos: 0
+        };
+
+        const mTotPl = Number(dSolv.plantelesTotal || 0);
+        const mSolvPl = Number(dSolv.plantelesSolventesAmbos || 0);
+        const mPendPl = Math.max(0, mTotPl - mSolvPl);
+        const es100 = (mTotPl > 0 && mPendPl === 0);
+        const esPlantaJur = (m === 'PLANTA CENTRAL');
+
+        if (estadoFiltro === 'PENDIENTES' && es100) return;
+        if (estadoFiltro === 'SOLVENTES' && !es100) return;
+
+        const mSearch = m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        if (q && !mSearch.includes(q)) return;
+
+        visibles++;
+
+        const mDocTot = Number(dSolv.totalDocentesAula || 0);
+        const mDocOk = Number(dSolv.docentesRacCompletos || 0);
+        const mPorcRac = mDocTot > 0 ? Math.round((mDocOk / mDocTot) * 100) : (esPlantaJur ? 100 : 0);
+
+        const mFuncTot = Number(dSolv.totalFuncionarios || 0);
+        const mFuncOk = Number(dSolv.funcionariosBienestarCompletos || 0);
+        const mPorcBien = mFuncTot > 0 ? Math.round((mFuncOk / mFuncTot) * 100) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'glass-panel card-mun-solvencia';
+        card.dataset.municipio = m;
+        card.style.cssText = `padding: 18px 20px; border-radius: 12px; cursor: pointer; transition: all 0.2s ease; border-top: 4px solid ${es100 ? '#059669' : (esPlantaJur ? '#7c3aed' : '#d97706')}; display: flex; flex-direction: column; justify-content: space-between; background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.04);`;
+
+        card.innerHTML = `
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+              <h4 style="margin: 0; font-size: 1.02rem; font-weight: 800; color: #1e293b;">
+                ${esPlantaJur ? '🏛️ PLANTA CENTRAL' : m}
+              </h4>
+              <span style="font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 12px; background: ${es100 ? '#ecfdf5' : '#fffbeb'}; color: ${es100 ? '#059669' : '#b45309'}; border: 1px solid ${es100 ? '#a7f3d0' : '#fde68a'}; white-space: nowrap;">
+                ${mSolvPl}/${mTotPl} al 100%
+              </span>
+            </div>
+
+            <!-- Barra RAC Pedagógico -->
+            <div style="margin-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.77rem; margin-bottom: 4px;">
+                <span style="font-weight: 700; color: #92400e;">📚 RAC Pedagógico</span>
+                <span style="font-weight: 700; color: #334155;">
+                  ${esPlantaJur ? 'Sede Administrativa' : `${mPorcRac}% (${mDocOk}/${mDocTot})`}
+                </span>
+              </div>
+              <div style="width: 100%; height: 7px; background: #f1f5f9; border-radius: 99px; overflow: hidden;">
+                <div style="width: ${Math.min(100, Math.max(0, mPorcRac))}%; height: 100%; background: ${mPorcRac === 100 ? '#059669' : '#d97706'}; border-radius: 99px;"></div>
+              </div>
+            </div>
+
+            <!-- Barra Bienestar Social -->
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.77rem; margin-bottom: 4px;">
+                <span style="font-weight: 700; color: #0369a1;">👕 Bienestar Social</span>
+                <span style="font-weight: 700; color: #334155;">${mPorcBien}% (${mFuncOk}/${mFuncTot})</span>
+              </div>
+              <div style="width: 100%; height: 7px; background: #f1f5f9; border-radius: 99px; overflow: hidden;">
+                <div style="width: ${Math.min(100, Math.max(0, mPorcBien))}%; height: 100%; background: ${mPorcBien === 100 ? '#059669' : '#0284c7'}; border-radius: 99px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.76rem; font-weight: 700; color: ${mPendPl === 0 ? '#059669' : '#dc2626'};">
+              ${mPendPl === 0 ? '✅ Sin pendientes' : `⚠️ ${mPendPl} con pendientes`}
+            </span>
+            <span style="font-size: 0.78rem; font-weight: 800; color: #2563eb;">
+              Ver planteles ➔
+            </span>
+          </div>
+        `;
+
+        card.addEventListener('mouseenter', () => {
+          card.style.transform = 'translateY(-3px)';
+          card.style.boxShadow = '0 8px 20px rgba(0,0,0,0.08)';
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'translateY(0)';
+          card.style.boxShadow = '0 2px 8px rgba(0,0,0,0.04)';
+        });
+        card.addEventListener('click', () => {
+          abrirDetalleSolvenciaMunicipio(m, resumenData);
+        });
+
+        gridMun.appendChild(card);
+      });
+
+      if (visibles === 0) {
+        gridMun.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 36px 20px; background: #ffffff; border: 1px dashed #cbd5e1; border-radius: 12px; color: #64748b;">
+            <div style="font-size: 1.8rem; margin-bottom: 6px;">📋</div>
+            <div style="font-weight: 700; color: #334155;">No hay municipios que coincidan con el filtro seleccionado</div>
+          </div>
+        `;
+      }
+    }
+
+    pintarTarjetasMunicipiosSolvencia();
+
+    const inpBuscarMun = document.getElementById('inp-buscar-mun-solvencia');
+    if (inpBuscarMun) {
+      inpBuscarMun.oninput = pintarTarjetasMunicipiosSolvencia;
+    }
+
+    document.querySelectorAll('[data-filtro-mun-solv]').forEach(btn => {
+      btn.onclick = () => {
+        window._filtroEstadoMunSolvencia = btn.getAttribute('data-filtro-mun-solv') || 'TODOS';
+        document.querySelectorAll('[data-filtro-mun-solv]').forEach(b => {
+          b.classList.remove('active', 'active-warn');
+        });
+        if (window._filtroEstadoMunSolvencia === 'PENDIENTES') btn.classList.add('active-warn');
+        else btn.classList.add('active');
+        pintarTarjetasMunicipiosSolvencia();
+      };
+    });
+  }
+
+  function abrirDetalleSolvenciaMunicipio(munNombre, resumenData, opcionesPreservar = null) {
+    if (!resumenData) resumenData = window._cacheResumenData;
+    if (!resumenData) return;
+
+    const activeUser = window.sgh_user_data || userData;
+    const esMunAdminStrict = (activeUser?.rol === 'munadmin');
+    const esZonaOSuper = (activeUser?.rol === 'superadmin' || activeUser?.rol === 'admin' || activeUser?.rol === 'zonadmin');
+    const munAsignado = normalizarMunicipio(activeUser?.jerarquia?.municipio || activeUser?.municipio || '');
+    if (esMunAdminStrict && munAsignado) {
+      munNombre = munAsignado;
+    }
+
+    const cleanRaw = String(munNombre || '').trim().toUpperCase();
+    const esPlantaJur = (cleanRaw === 'PLANTA CENTRAL' || cleanRaw === 'PLANTA_CENTRAL');
+    const munKey = esPlantaJur ? 'PLANTA CENTRAL' : normalizarMunicipio(cleanRaw);
+    window._munActualSolvencia = munKey;
+
+    const btnVolver = document.getElementById('btn-volver-municipios-solvencia');
+    if (btnVolver) btnVolver.style.display = esMunAdminStrict ? 'none' : 'inline-flex';
+
+    const btnVivoMun = document.getElementById('btn-actualizar-solvencia-mun-vivo');
+    if (btnVivoMun) btnVivoMun.style.display = esZonaOSuper ? 'inline-flex' : 'none';
+
+    document.querySelectorAll('.sidebar-btn').forEach(b => {
+      if (!b.classList.contains('accordion-btn')) b.classList.remove('active');
+    });
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    const tabMun = document.getElementById('admin-tab-solvencia-municipio');
+    if (tabMun) tabMun.classList.add('active');
+    actualizarAdminSubnavActivo('admin-tab-solvencia-municipio');
+    if (!opcionesPreservar) {
+      const adminMain = document.getElementById('admin-main');
+      if (adminMain) adminMain.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const munSolv = obtenerDatosSolvenciaJurisdiccion(resumenData, munKey) || {
+      plantelesTotal: 0,
+      plantelesSolventesAmbos: 0,
+      plantelesPendientesCualquiera: 0,
+      plantelesPendientesRac: 0,
+      plantelesPendientesBienestar: 0,
+      totalDocentesAula: 0,
+      docentesRacCompletos: 0,
+      docentesRacPendientes: 0,
+      totalFuncionarios: 0,
+      funcionariosBienestarCompletos: 0,
+      funcionariosBienestarPendientes: 0,
+      planteles: []
+    };
+
+    const planteles = Array.isArray(munSolv.planteles) ? munSolv.planteles : [];
+    const totPl = Number(munSolv.plantelesTotal || planteles.length);
+    const solvPl = Number(munSolv.plantelesSolventesAmbos || 0);
+    const pendCualquiera = Number(munSolv.plantelesPendientesCualquiera || Math.max(0, totPl - solvPl));
+    const faltaRacCount = planteles.filter(p => !p.esPlanta && (p.sinPersonal || !p.solventeRac)).length;
+    const faltaBienCount = planteles.filter(p => p.sinPersonal || !p.solventeBienestar).length;
+
+    const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    setTxt('titulo-solvencia-mun-detalle', esPlantaJur ? 'Planta Central (Zona Educativa)' : `Municipio ${munKey}`);
+    setTxt('subtitulo-solvencia-mun-detalle', `${solvPl} instituciones al 100% · ${pendCualquiera} instituciones con carga pendiente (de ${totPl} en total).`);
+
+    const fechaOrigenTexto = resumenData._ultimaSyncVivo
+      ? `⚡ Actualizado en Vivo: ${formatearFechaCorteLegible(resumenData._ultimaSyncVivo)}`
+      : `🌙 Corte Nocturno: ${formatearFechaCorteLegible(resumenData.fecha_corte || resumenData.fecha_generacion)}`;
+    setTxt('badge-origen-solvencia-mun', fechaOrigenTexto);
+    setTxt('stat-solv-mun-resumen-principal', `${solvPl} de ${totPl} instituciones al 100% en ambos`);
+    setTxt('stat-solv-mun-resumen-detalle', esPlantaJur
+      ? `Falta Bienestar Social en ${faltaBienCount} despachos`
+      : `Falta RAC Pedagógico en ${faltaRacCount} escuelas · Falta Bienestar Social en ${faltaBienCount} escuelas`);
+    setTxt('stat-solv-mun-rac-num', esPlantaJur ? 'N/A' : `${Number(munSolv.docentesRacCompletos || 0)} / ${Number(munSolv.totalDocentesAula || 0)}`);
+    setTxt('stat-solv-mun-bien-num', `${Number(munSolv.funcionariosBienestarCompletos || 0)} / ${Number(munSolv.totalFuncionarios || 0)}`);
+
+    setTxt('cnt-solv-pl-pend-cualquiera', String(pendCualquiera));
+    setTxt('cnt-solv-pl-falta-rac', String(faltaRacCount));
+    setTxt('cnt-solv-pl-falta-bien', String(faltaBienCount));
+    setTxt('cnt-solv-pl-solventes', String(solvPl));
+    setTxt('cnt-solv-pl-todos', String(totPl));
+
+    const inpBuscar = document.getElementById('inp-buscar-plantel-solvencia');
+    const selDep = document.getElementById('sel-dep-solvencia-mun');
+    if (inpBuscar) inpBuscar.value = opcionesPreservar?.busqueda || '';
+    if (selDep) selDep.value = opcionesPreservar?.dependencia || 'TODAS';
+
+    let filtroActivo = opcionesPreservar?.filtro || (pendCualquiera > 0 ? 'PENDIENTES_CUALQUIERA' : 'SOLVENTES_AMBOS');
+    window._filtroPlantelSolvenciaActual = filtroActivo;
+
+    function actualizarEstiloBotonesFiltroPlantel() {
+      document.querySelectorAll('[data-filtro-pl-solv]').forEach(b => {
+        b.classList.remove('active', 'active-warn', 'active-danger');
+        const spanCnt = b.querySelector('span');
+        if (spanCnt) {
+          spanCnt.style.background = '#f1f5f9';
+          spanCnt.style.color = '#334155';
+        }
+        const f = b.getAttribute('data-filtro-pl-solv');
+        if (f === filtroActivo) {
+          if (f === 'PENDIENTES_CUALQUIERA') b.classList.add('active-danger');
+          else if (f === 'FALTA_RAC' || f === 'FALTA_BIENESTAR') b.classList.add('active-warn');
+          else b.classList.add('active');
+          if (spanCnt) {
+            spanCnt.style.background = 'rgba(255,255,255,0.24)';
+            spanCnt.style.color = '#ffffff';
+          }
+        }
+      });
+    }
+
+    function obtenerPlantelesFiltradosActuales() {
+      const q = (inpBuscar?.value || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const depSel = selDep?.value || 'TODAS';
+
+      return planteles.filter(p => {
+        if (depSel !== 'TODAS' && normalizarDep(p.dependencia) !== depSel) return false;
+
+        if (filtroActivo === 'PENDIENTES_CUALQUIERA' && p.solventeAmbos) return false;
+        if (filtroActivo === 'FALTA_RAC' && (p.esPlanta || (!p.sinPersonal && p.solventeRac))) return false;
+        if (filtroActivo === 'FALTA_BIENESTAR' && (!p.sinPersonal && p.solventeBienestar)) return false;
+        if (filtroActivo === 'SOLVENTES_AMBOS' && !p.solventeAmbos) return false;
+
+        if (q) {
+          const nomNorm = String(p.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          const parNorm = String(p.parroquia || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+          const deaNorm = String(p.dea || '').toLowerCase();
+          if (!nomNorm.includes(q) && !parNorm.includes(q) && !deaNorm.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function pintarPlantelesSolvencia() {
+      const gridPl = document.getElementById('grid-planteles-solvencia-mun');
+      if (!gridPl) return;
+      gridPl.innerHTML = '';
+
+      const arr = obtenerPlantelesFiltradosActuales();
+      window._listaPlantelesSolvenciaVistaActual = arr;
+
+      if (arr.length === 0) {
+        gridPl.innerHTML = `
+          <div style="grid-column: 1 / -1; text-align: center; padding: 42px 20px; background: #ffffff; border-radius: 12px; border: 1px dashed #cbd5e1; color: #64748b;">
+            <div style="font-size: 2rem; margin-bottom: 8px;">✅</div>
+            <div style="font-weight: 800; color: #334155; font-size: 1rem;">No hay instituciones en esta categoría</div>
+            <div style="font-size: 0.85rem; color: #94a3b8; margin-top: 4px;">Pruebe con otro botón de filtro o cambie el criterio de búsqueda.</div>
+          </div>
+        `;
+        return;
+      }
+
+      arr.forEach(p => {
+        const depCol = obtenerColorDependenciaBadge(p.dependencia);
+        const depNorm = normalizarDep(p.dependencia);
+        const borderTopColor = p.solventeAmbos ? '#059669' : (p.sinPersonal ? '#dc2626' : '#d97706');
+
+        let htmlRacBox = '';
+        if (p.esPlanta) {
+          htmlRacBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #475569;">📚 RAC Pedagógico:</span>
+            <span style="color: #64748b; font-weight: 600;">No aplica (Sede Adm.)</span>
+          </div>`;
+        } else if (p.sinPersonal) {
+          htmlRacBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #fef2f2; border: 1px solid #fecaca; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #991b1b;">📚 RAC Pedagógico:</span>
+            <span style="color: #dc2626; font-weight: 800;">🔴 Sin nómina cargada</span>
+          </div>`;
+        } else if (Number(p.docentesAula || 0) === 0) {
+          htmlRacBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #166534;">📚 RAC Pedagógico:</span>
+            <span style="color: #15803d; font-weight: 700;">✅ 0 doc. aula pendientes</span>
+          </div>`;
+        } else if (p.solventeRac) {
+          htmlRacBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #166534;">📚 RAC Pedagógico:</span>
+            <span style="color: #15803d; font-weight: 800;">✅ ${p.racCompletos}/${p.docentesAula} docentes</span>
+          </div>`;
+        } else {
+          htmlRacBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #fffbeb; border: 1px solid #fcd34d; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #92400e;">📚 RAC Pedagógico:</span>
+            <span style="color: #b45309; font-weight: 800;">⚠️ Faltan ${p.racPendientes} de ${p.docentesAula} doc.</span>
+          </div>`;
+        }
+
+        let htmlBienBox = '';
+        if (p.sinPersonal) {
+          htmlBienBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #fef2f2; border: 1px solid #fecaca; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #991b1b;">👕 Bienestar Social:</span>
+            <span style="color: #dc2626; font-weight: 800;">🔴 Sin nómina cargada</span>
+          </div>`;
+        } else if (p.solventeBienestar) {
+          htmlBienBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #f0fdf4; border: 1px solid #bbf7d0; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #166534;">👕 Bienestar Social:</span>
+            <span style="color: #15803d; font-weight: 800;">✅ ${p.bienCompletos}/${p.totalPersonal} trabajadores</span>
+          </div>`;
+        } else {
+          htmlBienBox = `<div style="display: flex; justify-content: space-between; align-items: center; padding: 7px 10px; border-radius: 7px; background: #fff7ed; border: 1px solid #fdba74; font-size: 0.79rem;">
+            <span style="font-weight: 700; color: #9a3412;">👕 Bienestar Social:</span>
+            <span style="color: #c2410c; font-weight: 800;">⚠️ Faltan ${p.bienPendientes} de ${p.totalPersonal} trab.</span>
+          </div>`;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'glass-panel';
+        card.style.cssText = `padding: 16px; border-radius: 12px; display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid ${borderTopColor}; background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.03);`;
+
+        card.innerHTML = `
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px;">
+              <div style="display: flex; align-items: center; gap: 5px; flex-wrap: wrap;">
+                <span style="font-family: monospace; font-size: 0.72rem; font-weight: 800; color: #334155; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; border: 1px solid #cbd5e1;">${p.dea || 'S/D'}</span>
+                <span style="font-size: 0.67rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; background: ${depCol.bg}; color: ${depCol.text}; border: 1px solid ${depCol.border};">${depNorm}</span>
+                ${p.actualizadoEnVivo ? '<span style="font-size: 0.66rem; font-weight: 800; padding: 2px 6px; border-radius: 6px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;">⚡ Hoy</span>' : ''}
+              </div>
+              <span style="font-size: 0.68rem; font-weight: 800; padding: 2px 8px; border-radius: 10px; background: ${p.solventeAmbos ? '#ecfdf5' : (p.sinPersonal ? '#fef2f2' : '#fffbeb')}; color: ${p.solventeAmbos ? '#059669' : (p.sinPersonal ? '#dc2626' : '#b45309')}; border: 1px solid ${p.solventeAmbos ? '#a7f3d0' : (p.sinPersonal ? '#fecaca' : '#fde68a')}; white-space: nowrap;">
+                ${p.solventeAmbos ? '✅ 100% Solvente' : (p.sinPersonal ? '🔴 Sin personal' : '⚠️ Pendiente')}
+              </span>
+            </div>
+            <h4 style="margin: 0 0 4px; font-size: 0.94rem; font-weight: 800; color: #0f172a; line-height: 1.32;">${p.nombre || p.dea}</h4>
+            ${p.parroquia ? `<div style="font-size: 0.75rem; color: #64748b; margin-bottom: 10px;">📍 Parroquia: ${p.parroquia}</div>` : '<div style="margin-bottom: 10px;"></div>'}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            ${htmlRacBox}
+            ${htmlBienBox}
+          </div>
+        `;
+
+        gridPl.appendChild(card);
+      });
+    }
+
+    actualizarEstiloBotonesFiltroPlantel();
+    pintarPlantelesSolvencia();
+
+    document.querySelectorAll('[data-filtro-pl-solv]').forEach(btn => {
+      btn.onclick = () => {
+        filtroActivo = btn.getAttribute('data-filtro-pl-solv') || 'PENDIENTES_CUALQUIERA';
+        window._filtroPlantelSolvenciaActual = filtroActivo;
+        actualizarEstiloBotonesFiltroPlantel();
+        pintarPlantelesSolvencia();
+      };
+    });
+
+    if (inpBuscar) inpBuscar.oninput = pintarPlantelesSolvencia;
+    if (selDep) selDep.onchange = pintarPlantelesSolvencia;
+  }
+
+  async function actualizarSolvenciaEnVivo(munObjetivo = null) {
+    const activeUser = window.sgh_user_data || userData;
+    const esZonaOSuper = (activeUser?.rol === 'superadmin' || activeUser?.rol === 'admin' || activeUser?.rol === 'zonadmin');
+    if (!esZonaOSuper) {
+      showToast("La actualización en vivo está reservada para Zona Educativa y Superadmin.", "warning");
+      return;
+    }
+
+    const resumenData = window._cacheResumenData;
+    if (!resumenData?.porMunicipio) {
+      showToast("Aún se está cargando el resumen base del sistema.", "info");
+      return;
+    }
+
+    const btn = munObjetivo
+      ? document.getElementById('btn-actualizar-solvencia-mun-vivo')
+      : document.getElementById('btn-actualizar-solvencia-vivo');
+    const txtOriginal = btn ? btn.innerHTML : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '⏳ Consultando portadas en vivo...';
+    }
+
+    try {
+      let snapP;
+      if (munObjetivo) {
+        if (munObjetivo === 'PLANTA CENTRAL') {
+          snapP = await getDocs(query(collection(db, 'planteles'), where('denominacion', '==', 'SEDE ADMINISTRATIVA')));
+        } else {
+          const variantes = getVariantesMunicipio(munObjetivo);
+          snapP = variantes.length > 1
+            ? await getDocs(query(collection(db, 'planteles'), where('municipio', 'in', variantes)))
+            : await getDocs(query(collection(db, 'planteles'), where('municipio', '==', munObjetivo)));
+        }
+      } else {
+        snapP = await getDocs(collection(db, 'planteles'));
+      }
+
+      let sellosAplicados = 0;
+      const docsLeidos = [];
+      snapP.forEach(docSnap => {
+        const p = { id: docSnap.id, ...docSnap.data() };
+        docsLeidos.push(p);
+
+        const dea = String(p.codigos?.plantel || p.codigoDEA || p.id || '').trim().toUpperCase();
+        if (!dea || dea.startsWith('DEMO')) return;
+
+        const esPlanta = Boolean(p.es_planta || p.denominacion === 'SEDE ADMINISTRATIVA' || dea.startsWith('0012'));
+        const munKey = esPlanta ? 'PLANTA CENTRAL' : normalizarMunicipio(p.municipio || '');
+        if (!munKey || !resumenData.porMunicipio[munKey]?.solvencia) return;
+
+        const arrPlanteles = resumenData.porMunicipio[munKey].solvencia.planteles || [];
+        let targetItem = arrPlanteles.find(item => String(item.dea || '').trim().toUpperCase() === dea);
+
+        if (!targetItem) {
+          targetItem = {
+            dea,
+            nombre: obtenerEponimoLimpioPlantel(p) || dea,
+            nominal: String(p['nombre-plantel']?.nominal || p.denominacion || dea).trim().toUpperCase(),
+            dependencia: normalizarDep(p.dependencia),
+            parroquia: String(p.parroquia || '').trim().toUpperCase(),
+            esPlanta,
+            sinPersonal: true,
+            totalPersonal: 0,
+            bienCompletos: 0,
+            bienPendientes: 0,
+            docentesAula: 0,
+            racCompletos: 0,
+            racPendientes: 0,
+            solventeRac: false,
+            solventeBienestar: false,
+            solventeAmbos: false
+          };
+          arrPlanteles.push(targetItem);
+        }
+
+        if (p.solvencia_resumen && typeof p.solvencia_resumen === 'object') {
+          const sr = p.solvencia_resumen;
+          const totPers = Number(sr.totalPersonal || 0);
+          const sinPers = totPers === 0;
+          const racPend = Number(sr.racPendientes || 0);
+          const bienPend = Number(sr.bienPendientes || 0);
+          const solvRac = esPlanta ? (!sinPers) : (!sinPers && racPend === 0);
+          const solvBien = !sinPers && bienPend === 0;
+
+          targetItem.totalPersonal = totPers;
+          targetItem.bienCompletos = Number(sr.bienCompletos || 0);
+          targetItem.bienPendientes = bienPend;
+          targetItem.docentesAula = Number(sr.docentesAula || 0);
+          targetItem.racCompletos = Number(sr.racCompletos || 0);
+          targetItem.racPendientes = racPend;
+          targetItem.sinPersonal = sinPers;
+          targetItem.solventeRac = solvRac;
+          targetItem.solventeBienestar = solvBien;
+          targetItem.solventeAmbos = solvRac && solvBien;
+          targetItem.actualizadoEnVivo = true;
+          sellosAplicados++;
+        }
+      });
+
+      if (!munObjetivo && docsLeidos.length > 0 && (!Array.isArray(currentPlanteles) || currentPlanteles.length === 0)) {
+        currentPlanteles = docsLeidos;
+      }
+
+      recalcularTotalesSolvenciaResumen(resumenData);
+      resumenData._ultimaSyncVivo = new Date().toISOString();
+      window._cacheResumenData = resumenData;
+
+      const selPizarraMun = document.getElementById('sel-filtro-pizarra-mun');
+      const munPizarra = (selPizarraMun && selPizarraMun.value && selPizarraMun.value !== 'ESTADAL')
+        ? normalizarMunicipio(selPizarraMun.value)
+        : null;
+      actualizarTarjetaPizarraSolvencia(resumenData, munPizarra);
+
+      if (munObjetivo) {
+        const opcionesActuales = {
+          filtro: window._filtroPlantelSolvenciaActual || 'PENDIENTES_CUALQUIERA',
+          dependencia: document.getElementById('sel-dep-solvencia-mun')?.value || 'TODAS',
+          busqueda: document.getElementById('inp-buscar-plantel-solvencia')?.value || ''
+        };
+        abrirDetalleSolvenciaMunicipio(munObjetivo, resumenData, opcionesActuales);
+        showToast(`Municipio ${munObjetivo} actualizado en vivo (${docsLeidos.length} portadas verificadas, ${sellosAplicados} con sello reciente).`, "success", 4500);
+      } else {
+        renderSolvenciaCompleta(resumenData, munPizarra);
+        showToast(`Solvencia estadal actualizada en vivo (${docsLeidos.length} portadas verificadas, ${sellosAplicados} con sello reciente).`, "success", 4500);
+      }
+    } catch (err) {
+      console.error("Error actualizando solvencia en vivo:", err);
+      const is429 = err?.code === 'resource-exhausted' || String(err?.message || '').toLowerCase().includes('quota');
+      if (is429) {
+        showAlert("Cuota Diaria Completada", "La cuota gratuita de lecturas en vivo de hoy se completó temporalmente. Puede seguir consultando todas las estadísticas del Corte Nocturno sin costo.", "warning");
+      } else {
+        showToast("No se pudo completar la consulta en vivo: " + (err?.message || 'Error de red'), "warning");
+      }
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = txtOriginal;
+      }
+    }
+  }
+
+  async function copiarReporteWhatsappSolvenciaActual() {
+    const munKey = window._munActualSolvencia;
+    const resumenData = window._cacheResumenData;
+    if (!munKey || !resumenData) return;
+
+    const munSolv = obtenerDatosSolvenciaJurisdiccion(resumenData, munKey);
+    if (!munSolv) return;
+
+    const depSel = document.getElementById('sel-dep-solvencia-mun')?.value || 'TODAS';
+    const filtroVista = window._filtroPlantelSolvenciaActual || 'PENDIENTES_CUALQUIERA';
+
+    let tituloModo = 'PENDIENTES EN RAC PEDAGÓGICO O BIENESTAR SOCIAL';
+    let plantelesObjetivo = (munSolv.planteles || []).filter(p => {
+      if (depSel !== 'TODAS' && normalizarDep(p.dependencia) !== depSel) return false;
+      if (filtroVista === 'FALTA_RAC') {
+        tituloModo = 'PENDIENTES EN DETALLE PEDAGÓGICO RAC';
+        return !p.esPlanta && (p.sinPersonal || !p.solventeRac);
+      }
+      if (filtroVista === 'FALTA_BIENESTAR') {
+        tituloModo = 'PENDIENTES EN DATOS DE BIENESTAR SOCIAL';
+        return p.sinPersonal || !p.solventeBienestar;
+      }
+      return !p.solventeAmbos;
+    });
+
+    if (plantelesObjetivo.length === 0) {
+      showToast(`¡Excelente! No hay instituciones pendientes en ${munKey} para el criterio actual.`, "success");
+      return;
+    }
+
+    const fechaTexto = resumenData._ultimaSyncVivo
+      ? `${formatearFechaCorteLegible(resumenData._ultimaSyncVivo)} (En Vivo)`
+      : `${formatearFechaCorteLegible(resumenData.fecha_corte || resumenData.fecha_generacion)} (Corte Nocturno)`;
+
+    const lineas = [];
+    lineas.push(`📋 *SGH MÉRIDA — REPORTE DE SOLVENCIA*`);
+    lineas.push(`📍 *Jurisdicción:* ${munKey}`);
+    if (depSel !== 'TODAS') lineas.push(`🏛️ *Dependencia:* ${depSel}`);
+    lineas.push(`🔎 *Filtro:* ${tituloModo}`);
+    lineas.push(`🕒 *Corte:* ${fechaTexto}`);
+    lineas.push(`⚠️ *Instituciones pendientes:* ${plantelesObjetivo.length} de ${munSolv.plantelesTotal}`);
+    lineas.push('');
+
+    const ordenDeps = ['NACIONAL', 'ESTADAL', 'MUNICIPAL', 'AUTONOMA', 'SUBVENCIONADA', 'PRIVADA'];
+    ordenDeps.forEach(dep => {
+      const grupo = plantelesObjetivo.filter(p => normalizarDep(p.dependencia) === dep);
+      if (grupo.length === 0) return;
+
+      lineas.push(`🏛️ *DEPENDENCIA ${dep} (${grupo.length}):*`);
+      grupo.forEach(p => {
+        const detalles = [];
+        if (p.sinPersonal) {
+          detalles.push('Sin nómina cargada');
+        } else {
+          if (!p.esPlanta && !p.solventeRac && filtroVista !== 'FALTA_BIENESTAR') {
+            detalles.push(`Falta RAC: ${p.racPendientes}/${p.docentesAula} doc.`);
+          }
+          if (!p.solventeBienestar && filtroVista !== 'FALTA_RAC') {
+            detalles.push(`Falta Bienestar: ${p.bienPendientes}/${p.totalPersonal} trab.`);
+          }
+        }
+        lineas.push(`• *${p.nombre}* (${p.dea}) — ${detalles.join(' | ')}`);
+      });
+      lineas.push('');
+    });
+
+    const textoFinal = lineas.join('\n').trim();
+
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(textoFinal);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = textoFinal;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      showToast(`📲 Listado de ${plantelesObjetivo.length} instituciones copiado. Ya puede pegarlo en WhatsApp.`, "success", 4500);
+    } catch (errCopy) {
+      console.error("Error copiando listado para WhatsApp:", errCopy);
+      showAlert("Aviso", "No se pudo acceder automáticamente al portapapeles del navegador.", "warning");
     }
   }
 
@@ -2800,7 +3708,7 @@ export function initAdminDashboard(dbInstance, user) {
           const cloudResumen = snapRes.data();
           const fechaCloud = new Date(cloudResumen.fecha_corte || cloudResumen.fecha_generacion || 0).getTime();
           const fechaLocal = new Date(resumenData?.fecha_corte || resumenData?.fecha_generacion || 0).getTime();
-          if (!resumenData || (fechaCloud > fechaLocal)) {
+          if (!resumenData || (fechaCloud > fechaLocal && cloudResumen.global?.solvencia)) {
             resumenData = cloudResumen;
           }
         }
@@ -2814,6 +3722,9 @@ export function initAdminDashboard(dbInstance, user) {
         renderStatValue(elMatricula, 'En mantenimiento');
         return;
       }
+
+      window._cacheResumenData = resumenData;
+      actualizarTarjetaPizarraSolvencia(resumenData, (esVistaMunicipal && mun) ? mun : null);
 
       // Sincronización transparente para Superadministrador: si el documento no existe en Firestore, lo crea
       if (userData?.rol === 'superadmin' || userData?.rol === 'admin') {
@@ -3272,6 +4183,7 @@ export function initAdminDashboard(dbInstance, user) {
         if (matLoading) matLoading.style.display = 'none';
         if (matContent) matContent.style.display = 'flex';
         renderEstatusMatriculaCompleto(resumenData, (esVistaMunicipal && mun) ? mun : null);
+        renderSolvenciaCompleta(resumenData, (esVistaMunicipal && mun) ? mun : null);
 
         // Renderizar Situación Laboral
         if (containerSit) {
@@ -7047,11 +7959,12 @@ export function initAdminDashboard(dbInstance, user) {
     }
   }
 
-    // --- EXPORTACIÓN DE NÓMINA A EXCEL (.XLSX) MULTI-ROL ---
+    // --- EXPORTACIÓN DE NÓMINA A EXCEL (.XLSX) MULTI-ROL (CORTE NOCTURNO Y EN VIVO) ---
   const modalSelMunNomina = document.getElementById('modal-seleccionar-municipio-nomina');
   const selMunNomina = document.getElementById('sel-municipio-nomina-modal');
   const btnCancelarSelMunNomina = document.getElementById('btn-cancelar-sel-mun-nomina');
   const btnConfirmarSelMunNomina = document.getElementById('btn-confirmar-sel-mun-nomina');
+  const btnConfirmarSelMunNominaVivo = document.getElementById('btn-confirmar-sel-mun-nomina-vivo');
 
   function cerrarModalSelMunNomina() {
     if (modalSelMunNomina) modalSelMunNomina.style.display = 'none';
@@ -7067,8 +7980,29 @@ export function initAdminDashboard(dbInstance, user) {
   async function abrirModalSeleccionarNomina() {
     if (!modalSelMunNomina || !selMunNomina) return;
 
-    const isMunAdmin = userData?.rol === 'munadmin';
-    let userMunRaw = (userData?.jerarquia?.municipio || userData?.municipio || '').trim().toUpperCase();
+    const activeUser = window.sgh_user_data || userData;
+    const isMunAdmin = activeUser?.rol === 'munadmin';
+    const esZonaOSuper = (activeUser?.rol === 'superadmin' || activeUser?.rol === 'admin' || activeUser?.rol === 'zonadmin');
+
+    // Mostrar botón "Descargar en Vivo al minuto" exclusivamente a usuarios de Zona y Superadmin
+    if (btnConfirmarSelMunNominaVivo) {
+      btnConfirmarSelMunNominaVivo.style.display = esZonaOSuper ? 'inline-flex' : 'none';
+    }
+
+    // Actualizar fecha visible del Corte Nocturno disponible (0 lecturas a Firestore)
+    const lblFechaCorteModal = document.getElementById('lbl-fecha-corte-nocturno-modal');
+    if (lblFechaCorteModal) {
+      lblFechaCorteModal.textContent = 'Verificando...';
+      obtenerInfoManifiestoCorteNocturno()
+        .then(m => {
+          lblFechaCorteModal.textContent = formatearFechaCorteLegible(m?.fecha_corte);
+        })
+        .catch(() => {
+          lblFechaCorteModal.textContent = formatearFechaCorteLegible(window._cacheResumenData?.fecha_corte);
+        });
+    }
+
+    let userMunRaw = (activeUser?.jerarquia?.municipio || activeUser?.municipio || '').trim().toUpperCase();
     let userMun = normalizarMunicipio(userMunRaw);
     if (!userMun && Array.isArray(currentPlanteles) && currentPlanteles.length > 0 && isMunAdmin) {
       userMun = normalizarMunicipio(currentPlanteles[0].municipio || '');
@@ -7080,37 +8014,43 @@ export function initAdminDashboard(dbInstance, user) {
     const modalLabel = document.getElementById('modal-nomina-label');
 
     if (isMunAdmin && userMun) {
-      // Caso 3: munadmin selecciona por Nuevo Epónimo del plantel o Todos los del municipio
       if (modalTitle) modalTitle.innerHTML = `<span>\uD83D\uDCE5</span> Descargar Nómina - Municipio ${userMunVisual}`;
-      if (modalDesc) modalDesc.textContent = 'Seleccione si desea descargar la nómina completa de todo el municipio o la de un plantel específico por su Nuevo Epónimo:';
+      if (modalDesc) modalDesc.textContent = 'Seleccione si desea descargar la nómina completa de su municipio o la de un plantel específico desde el Corte Nocturno:';
       if (modalLabel) modalLabel.textContent = 'Plantel (Nuevo Epónimo) / Ámbito:';
 
       selMunNomina.innerHTML = '<option value="">Cargando planteles del municipio...</option>';
       modalSelMunNomina.style.display = 'flex';
 
       try {
-        let plantelesMun = [];
-        if (Array.isArray(currentPlanteles) && currentPlanteles.length > 0) {
-          plantelesMun = currentPlanteles.filter(p => normalizarMunicipio(p.municipio || '') === userMun);
-        }
-        if (plantelesMun.length === 0) {
-          const variantes = getVariantesMunicipio(userMun);
-          let snapP;
-          if (variantes.length > 1) {
-            snapP = await getDocs(query(collection(db, "planteles"), where("municipio", "in", variantes)));
-          } else {
-            snapP = await getDocs(query(collection(db, "planteles"), where("municipio", "==", userMun)));
-          }
-          snapP.forEach(docSnap => {
-            plantelesMun.push({ id: docSnap.id, ...docSnap.data() });
-          });
-        }
+        let plantelesOpciones = [];
 
-        const plantelesOpciones = plantelesMun.map(p => {
-          const cod = (p.codigos?.plantel || p.codigoDEA || p.id || '').toString().trim().toUpperCase();
-          const eponimo = (obtenerEponimoLimpioPlantel(p) || cod).trim().toUpperCase();
-          return { cod, eponimo };
-        });
+        // Prioridad Zero-Cost: leer catálogo del municipio desde resumen en memoria (0 lecturas)
+        const dSolvMem = obtenerDatosSolvenciaJurisdiccion(window._cacheResumenData, userMun);
+        if (dSolvMem && Array.isArray(dSolvMem.planteles) && dSolvMem.planteles.length > 0) {
+          plantelesOpciones = dSolvMem.planteles.map(p => ({
+            cod: String(p.dea || '').trim().toUpperCase(),
+            eponimo: String(p.nombre || p.dea || '').trim().toUpperCase()
+          })).filter(p => p.cod && !p.cod.startsWith('0012'));
+        } else {
+          let plantelesMun = [];
+          if (Array.isArray(currentPlanteles) && currentPlanteles.length > 0) {
+            plantelesMun = currentPlanteles.filter(p => normalizarMunicipio(p.municipio || '') === userMun);
+          }
+          if (plantelesMun.length === 0) {
+            const variantes = getVariantesMunicipio(userMun);
+            const snapP = variantes.length > 1
+              ? await getDocs(query(collection(db, "planteles"), where("municipio", "in", variantes)))
+              : await getDocs(query(collection(db, "planteles"), where("municipio", "==", userMun)));
+            snapP.forEach(docSnap => {
+              plantelesMun.push({ id: docSnap.id, ...docSnap.data() });
+            });
+          }
+          plantelesOpciones = plantelesMun.map(p => {
+            const cod = (p.codigos?.plantel || p.codigoDEA || p.id || '').toString().trim().toUpperCase();
+            const eponimo = (obtenerEponimoLimpioPlantel(p) || cod).trim().toUpperCase();
+            return { cod, eponimo };
+          }).filter(p => p.cod && !p.cod.startsWith('0012'));
+        }
 
         plantelesOpciones.sort((a, b) => a.eponimo.localeCompare(b.eponimo));
 
@@ -7123,9 +8063,8 @@ export function initAdminDashboard(dbInstance, user) {
         selMunNomina.innerHTML = `<option value="TODOS">\u2B50 TODOS LOS PLANTELES DEL MUNICIPIO (${userMun})</option>`;
       }
     } else {
-      // Caso 2: superadmin y zonadmin seleccionan municipio o TODOS (consolidado estatal)
       if (modalTitle) modalTitle.innerHTML = '<span>\uD83D\uDCE5</span> Descargar Nómina Institucional';
-      if (modalDesc) modalDesc.textContent = 'Como usuario de nivel Estadal, seleccione el ámbito o municipio cuya nómina desea exportar en formato Excel (.xlsx):';
+      if (modalDesc) modalDesc.textContent = 'Seleccione el ámbito territorial y elija si desea descargar el Corte Nocturno instantáneo (0 lecturas) o consultar en Vivo al minuto:';
       if (modalLabel) modalLabel.textContent = 'Ámbito Territorial / Municipio:';
 
       selMunNomina.innerHTML = `
@@ -7138,34 +8077,124 @@ export function initAdminDashboard(dbInstance, user) {
     }
   }
 
-  if (btnConfirmarSelMunNomina) {
-    btnConfirmarSelMunNomina.addEventListener('click', () => {
-      const valorElegido = selMunNomina ? selMunNomina.value.trim().toUpperCase() : '';
-      if (!valorElegido) {
-        showToast("Por favor, seleccione una opción para continuar.", "warning");
+  function resolverSeleccionModalNomina() {
+    const valorElegido = selMunNomina ? selMunNomina.value.trim().toUpperCase() : '';
+    if (!valorElegido) {
+      showToast("Por favor, seleccione una opción para continuar.", "warning");
+      return null;
+    }
+    const activeUser = window.sgh_user_data || userData;
+    const isMunAdmin = activeUser?.rol === 'munadmin';
+    let userMun = (activeUser?.jerarquia?.municipio || activeUser?.municipio || '').trim().toUpperCase();
+    if (!userMun && Array.isArray(currentPlanteles) && currentPlanteles.length > 0 && isMunAdmin) {
+      userMun = (currentPlanteles[0].municipio || '').trim().toUpperCase();
+    }
+    if (isMunAdmin && userMun) {
+      return valorElegido === 'TODOS'
+        ? { municipio: userMun, plantelCod: null }
+        : { municipio: userMun, plantelCod: valorElegido };
+    }
+    return valorElegido === 'TODOS'
+      ? { municipio: 'TODOS', plantelCod: null }
+      : { municipio: valorElegido, plantelCod: null };
+  }
+
+  async function ejecutarExportacionNominaCorteNocturno({ municipio, plantelCod = null }) {
+    if (window._isExportingExcelMun) {
+      showToast("Generando archivo Excel, por favor espere...", "info");
+      return;
+    }
+    window._isExportingExcelMun = true;
+
+    try {
+      const activeUser = window.sgh_user_data || userData;
+      const isMunAdmin = activeUser?.rol === 'munadmin';
+      const isTodosMunicipios = (municipio === 'TODOS');
+      const isPlantaNomina = (municipio === 'PLANTA_CENTRAL' || municipio === 'PLANTA CENTRAL');
+
+      if (plantelCod) {
+        showToast(`Descargando Corte Nocturno del Plantel ${plantelCod}...`, "info", 3500);
+      } else if (isTodosMunicipios) {
+        showToast("Descargando Corte Nocturno consolidado de todo el Estado Mérida (0 lecturas)...", "info", 4500);
+      } else if (isPlantaNomina) {
+        showToast("Descargando Corte Nocturno de Planta Central...", "info", 3500);
+      } else {
+        showToast(`Descargando Corte Nocturno del Municipio ${municipio}...`, "info", 3500);
+      }
+
+      const { filas, fechaCorteLegible } = await obtenerFilasDesdeCorteNocturno({
+        municipio,
+        plantelCod,
+        excluirPlanta: Boolean(!isPlantaNomina && (isMunAdmin || normalizarMunicipio(municipio) === 'LIBERTADOR'))
+      });
+
+      if (!Array.isArray(filas) || filas.length === 0) {
+        showAlert("Aviso", "No se encontraron funcionarios registrados en el último Corte Nocturno para el ámbito seleccionado.", "info");
         return;
       }
-      cerrarModalSelMunNomina();
 
-      const isMunAdmin = userData?.rol === 'munadmin';
-      let userMun = (userData?.jerarquia?.municipio || userData?.municipio || '').trim().toUpperCase();
-      if (!userMun && Array.isArray(currentPlanteles) && currentPlanteles.length > 0 && isMunAdmin) {
-        userMun = (currentPlanteles[0].municipio || '').trim().toUpperCase();
-      }
-
-      if (isMunAdmin && userMun) {
-        if (valorElegido === 'TODOS') {
-          ejecutarExportacionNominaExcel({ municipio: userMun, plantelCod: null });
-        } else {
-          ejecutarExportacionNominaExcel({ municipio: userMun, plantelCod: valorElegido });
+      const ws = XLSX.utils.json_to_sheet(filas);
+      const sampleLimit = Math.min(filas.length, 2500);
+      const colWidths = Object.keys(filas[0] || {}).map(key => {
+        let maxLen = key.length;
+        for (let i = 0; i < sampleLimit; i++) {
+          const len = String(filas[i][key] || '').length;
+          if (len > maxLen) maxLen = len;
         }
+        return { wch: Math.min(Math.max(maxLen + 2, 10), 45) };
+      });
+      ws['!cols'] = colWidths;
+
+      const wb = XLSX.utils.book_new();
+      const sheetName = isTodosMunicipios ? "Nómina Estadal" : (isPlantaNomina ? "Planta Central" : (plantelCod ? "Nómina Plantel" : `Nómina ${municipio}`));
+      XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 31));
+
+      const fechaHoy = new Date().toISOString().slice(0, 10);
+      let nombreArchivo;
+      if (plantelCod) {
+        nombreArchivo = `Nomina_Personal_${plantelCod}_CorteNocturno_${fechaHoy}.xlsx`;
+      } else if (isTodosMunicipios) {
+        nombreArchivo = `Nomina_Personal_Consolidado_Estadal_MERIDA_CorteNocturno_${fechaHoy}.xlsx`;
+      } else if (isPlantaNomina) {
+        nombreArchivo = `Nomina_Personal_Planta_Central_CorteNocturno_${fechaHoy}.xlsx`;
       } else {
-        if (valorElegido === 'TODOS') {
-          ejecutarExportacionNominaExcel({ municipio: 'TODOS', plantelCod: null });
-        } else {
-          ejecutarExportacionNominaExcel({ municipio: valorElegido, plantelCod: null });
-        }
+        const munLimpio = normalizarMunicipio(municipio).replace(/[^a-zA-Z0-9_-]/g, '_');
+        nombreArchivo = `Nomina_Personal_Municipio_${munLimpio}_CorteNocturno_${fechaHoy}.xlsx`;
       }
+
+      XLSX.writeFile(wb, nombreArchivo);
+      showToast(`⚡ Nómina descargada desde el Corte Nocturno (${filas.length.toLocaleString()} registros · ${fechaCorteLegible}).`, "success", 5000);
+    } catch (err) {
+      console.error("Error exportando Corte Nocturno a Excel:", err);
+      showAlert("Error", "No se pudo generar el archivo desde el Corte Nocturno: " + (err?.message || 'Error inesperado'), "danger");
+    } finally {
+      setTimeout(() => {
+        window._isExportingExcelMun = false;
+      }, 1200);
+    }
+  }
+
+  if (btnConfirmarSelMunNomina) {
+    btnConfirmarSelMunNomina.addEventListener('click', () => {
+      const sel = resolverSeleccionModalNomina();
+      if (!sel) return;
+      cerrarModalSelMunNomina();
+      ejecutarExportacionNominaCorteNocturno(sel);
+    });
+  }
+
+  if (btnConfirmarSelMunNominaVivo) {
+    btnConfirmarSelMunNominaVivo.addEventListener('click', () => {
+      const activeUser = window.sgh_user_data || userData;
+      const esZonaOSuper = (activeUser?.rol === 'superadmin' || activeUser?.rol === 'admin' || activeUser?.rol === 'zonadmin');
+      if (!esZonaOSuper) {
+        showToast("La descarga en vivo está reservada para Zona Educativa y Superadmin.", "warning");
+        return;
+      }
+      const sel = resolverSeleccionModalNomina();
+      if (!sel) return;
+      cerrarModalSelMunNomina();
+      ejecutarExportacionNominaExcel(sel);
     });
   }
 

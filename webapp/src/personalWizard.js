@@ -13,6 +13,7 @@ export const LISTA_EXTENSA_INSTRUCCION = [
 import { db } from './firebase.js';
 import { showToast, showAlert } from './uiUtils.js';
 import { collection, doc, setDoc, updateDoc, deleteDoc, query, where, limit, getDocs, getDoc, getFirestore } from 'firebase/firestore';
+import { obtenerFilasDesdeCorteNocturno, obtenerInfoManifiestoCorteNocturno, formatearFechaCorteLegible } from './corteNocturnoClient.js';
 
 // --- Catálogos Maestros de Respaldo Institucional (Zero-Cost / Anti-Fallo) ---
 const CATALOGOS_FALLBACK = {
@@ -1713,7 +1714,7 @@ export function mostrarModalEliminarPersonal(data, docId, codigoDEA) {
             // 2. Eliminar de cargos_personal
             await deleteDoc(doc(db, "cargos_personal", docId));
 
-            // 3. Actualizar resumen en el documento del plantel
+            // 3. Actualizar resumen y sello de solvencia en el documento del plantel (0 lecturas/escrituras extra)
             if (codigoDEA) {
                 try {
                     const pRef = doc(db, 'planteles', codigoDEA);
@@ -1721,7 +1722,18 @@ export function mostrarModalEliminarPersonal(data, docId, codigoDEA) {
                     if (pSnap.exists()) {
                         const pData = pSnap.data();
                         const nuevoResumen = (pData.personal_resumen || []).filter(item => item.cedula !== cedula);
-                        await updateDoc(pRef, { personal_resumen: nuevoResumen });
+                        const updatePayload = { personal_resumen: nuevoResumen };
+                        const deaUp = String(codigoDEA).trim().toUpperCase();
+                        if (window._personalPlantelLoadedDEA === deaUp && Array.isArray(window._personalPlantelData)) {
+                            const listaRestante = window._personalPlantelData.filter(emp => {
+                                const cEmp = String(emp?.['cedula-identidad'] || emp?.cedula || '').trim();
+                                return emp?._docId !== docId && cEmp !== String(cedula || '').trim();
+                            });
+                            updatePayload.solvencia_resumen = calcularSelloSolvenciaPlantel(listaRestante, deaUp, pData);
+                        } else {
+                            window._pendienteEstamparSolvenciaDEA = deaUp;
+                        }
+                        await updateDoc(pRef, updatePayload);
                     }
                 } catch (e) {
                     console.warn("Aviso actualizando personal_resumen tras desincorporación:", e);
@@ -2240,7 +2252,7 @@ export async function guardarPersonalInline() {
             }
         }
 
-        // Actualizar resumen en el documento del plantel
+        // Actualizar resumen y sello de solvencia en el documento del plantel (0 lecturas/escrituras extra)
         if (dea) {
             try {
                 const plantelRef = doc(db, "planteles", dea);
@@ -2256,7 +2268,34 @@ export async function guardarPersonalInline() {
                         nombre: payload.nombres || payload['nombre-apellido'] || '',
                         cargo: payload.cargo || ''
                     });
-                    await updateDoc(plantelRef, { personal_resumen: resumenLimpio });
+                    const updatePayload = { personal_resumen: resumenLimpio };
+                    const deaUp = String(dea).trim().toUpperCase();
+                    if (window._personalPlantelLoadedDEA === deaUp && Array.isArray(window._personalPlantelData)) {
+                        let reemplazado = false;
+                        const listaActualizada = [];
+                        window._personalPlantelData.forEach(emp => {
+                            const cEmp = String(emp?.['cedula-identidad'] || emp?.cedula || '').trim();
+                            const coincide = (window._docIdEnEdicion && emp?._docId === window._docIdEnEdicion)
+                                || emp?._docId === docId
+                                || (oldCedula && cEmp === String(oldCedula).trim())
+                                || (newCedula && cEmp === String(newCedula).trim());
+                            if (coincide) {
+                                if (!reemplazado) {
+                                    listaActualizada.push({ ...emp, ...payload, _docId: docId });
+                                    reemplazado = true;
+                                }
+                            } else {
+                                listaActualizada.push(emp);
+                            }
+                        });
+                        if (!reemplazado) {
+                            listaActualizada.push({ ...payload, _docId: docId });
+                        }
+                        updatePayload.solvencia_resumen = calcularSelloSolvenciaPlantel(listaActualizada, deaUp, pData);
+                    } else {
+                        window._pendienteEstamparSolvenciaDEA = deaUp;
+                    }
+                    await updateDoc(plantelRef, updatePayload);
                 }
             } catch (e) {
                 console.warn("Aviso actualizando personal_resumen en plantel:", e);
@@ -2328,6 +2367,13 @@ async function cargarPersonalExistente(codigoDEA) {
 
         if (querySnapshot.empty) {
             window._personalPlantelData = [];
+            window._personalPlantelLoadedDEA = String(codigoDEA || '').trim().toUpperCase();
+            if (window._pendienteEstamparSolvenciaDEA === window._personalPlantelLoadedDEA && codigoDEA) {
+                window._pendienteEstamparSolvenciaDEA = null;
+                updateDoc(doc(db, 'planteles', codigoDEA), {
+                    solvencia_resumen: calcularSelloSolvenciaPlantel([], window._personalPlantelLoadedDEA)
+                }).catch(() => {});
+            }
             tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px; color: #64748b;">No hay personal registrado en este plantel.</td></tr>';
             if (typeof window.actualizarMetricasPizarraUsuario === 'function') {
                 window.actualizarMetricasPizarraUsuario();
@@ -2336,6 +2382,7 @@ async function cargarPersonalExistente(codigoDEA) {
         }
 
         window._personalPlantelData = [];
+        window._personalPlantelLoadedDEA = String(codigoDEA || '').trim().toUpperCase();
         querySnapshot.forEach((docSnap) => {
             const data = docSnap.data();
             const docId = docSnap.id;
@@ -2529,6 +2576,13 @@ async function cargarPersonalExistente(codigoDEA) {
         }
         actualizarBannerProgresoPedagogicoRac(window._personalPlantelData, codigoDEA);
         actualizarBannerProgresoBienestarSocial(window._personalPlantelData);
+
+        if (window._pendienteEstamparSolvenciaDEA === window._personalPlantelLoadedDEA && codigoDEA) {
+            window._pendienteEstamparSolvenciaDEA = null;
+            updateDoc(doc(db, 'planteles', codigoDEA), {
+                solvencia_resumen: calcularSelloSolvenciaPlantel(window._personalPlantelData, window._personalPlantelLoadedDEA)
+            }).catch(() => {});
+        }
 
     } catch (error) {
         console.error("Error cargando personal:", error);
@@ -4076,6 +4130,65 @@ export function toggleFiltroPendientesBienestar() {
     actualizarBannerProgresoBienestarSocial(window._personalPlantelData || []);
 }
 
+export function calcularSelloSolvenciaPlantel(listaPersonal = [], codigoDEA = '', infoPlantel = null) {
+    const deaUp = String(codigoDEA || '').trim().toUpperCase();
+    const pRefInfo = infoPlantel || window.currentPlantelInfo || {};
+    const esPlanta = Boolean(
+        deaUp.startsWith('0012') ||
+        pRefInfo.es_planta ||
+        pRefInfo.denominacion === 'SEDE ADMINISTRATIVA' ||
+        window.sgh_user_data?.rol === 'plantadmin'
+    );
+
+    let totalPersonal = 0;
+    let bienCompletos = 0;
+    let bienPendientes = 0;
+    let docentesAula = 0;
+    let racCompletos = 0;
+    let racPendientes = 0;
+
+    (Array.isArray(listaPersonal) ? listaPersonal : []).forEach(emp => {
+        const ced = String(emp?.['cedula-identidad'] || emp?.cedula || emp?.['CEDULA'] || emp?.['CÉDULA'] || '').trim();
+        const nom = String(emp?.['nombre-apellido'] || emp?.['apellidos-nombres'] || emp?.nombres || emp?.nombre || '').trim();
+        if (!ced && !nom) return;
+        if (ced === '123' || ced === '12345678' || nom.length < 2) return;
+
+        totalPersonal++;
+        const estBien = evaluarEstadoBienestarSocial(emp);
+        if (estBien.completo) bienCompletos++;
+        else bienPendientes++;
+
+        if (!esPlanta) {
+            const estRac = evaluarEstadoPedagogicoRac(emp);
+            if (estRac.requiere) {
+                docentesAula++;
+                if (estRac.completo) racCompletos++;
+                else racPendientes++;
+            }
+        }
+    });
+
+    const sinPersonal = totalPersonal === 0;
+    const solventeRac = esPlanta ? (!sinPersonal) : (!sinPersonal && racPendientes === 0);
+    const solventeBienestar = !sinPersonal && bienPendientes === 0;
+    const solventeAmbos = solventeRac && solventeBienestar;
+
+    return {
+        totalPersonal,
+        bienCompletos,
+        bienPendientes,
+        docentesAula,
+        racCompletos,
+        racPendientes,
+        sinPersonal,
+        solventeRac,
+        solventeBienestar,
+        solventeAmbos,
+        esPlanta,
+        fecha_actualizacion: new Date().toISOString()
+    };
+}
+
 export function obtenerColumnasExcelRacPedagogico(emp) {
     const vacias = {
         'GRADO QUE IMPARTE EL DOCENTE': '',
@@ -4442,20 +4555,83 @@ poblarCatalogosGenerales();
 initCascadaPersonal();
 
 
+function solicitarModoExportacionPlantelSupervision(dea) {
+    return new Promise((resolve) => {
+        const prev = document.getElementById('modal-modo-descarga-plantel');
+        if (prev) prev.remove();
+
+        const overlay = document.createElement('div');
+        overlay.id = 'modal-modo-descarga-plantel';
+        overlay.style.cssText = 'position: fixed; inset: 0; background: rgba(15,23,42,0.58); backdrop-filter: blur(2px); z-index: 10010; display: flex; align-items: center; justify-content: center; padding: 16px;';
+
+        overlay.innerHTML = `
+            <div style="background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; max-width: 460px; width: 100%; padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); font-family: inherit;">
+                <h3 style="margin: 0 0 8px; font-size: 1.15rem; color: #1e293b; display: flex; align-items: center; gap: 8px;">
+                    <span>📥</span> Descargar Nómina del Plantel ${dea || ''}
+                </h3>
+                <p style="margin: 0 0 18px; font-size: 0.88rem; color: #64748b; line-height: 1.45;">
+                    Como usuario de Zona / Administrador, elija el origen de los datos para este archivo Excel:
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                    <button type="button" id="btn-modo-plantel-corte"
+                        style="width: 100% !important; box-shadow: none !important; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #16a34a; background: #f0fdf4; color: #166534; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;">
+                        <span>⚡ Descargar Corte Nocturno (11:00 p. m.)</span>
+                        <span style="font-size: 0.74rem; background: #dcfce7; padding: 2px 8px; border-radius: 10px;">0 lecturas</span>
+                    </button>
+                    <button type="button" id="btn-modo-plantel-vivo"
+                        style="width: 100% !important; box-shadow: none !important; padding: 12px 16px; border-radius: 10px; border: 1.5px solid #0284c7; background: #f0f9ff; color: #0369a1; font-weight: 700; font-size: 0.9rem; cursor: pointer; text-align: left; display: flex; align-items: center; justify-content: space-between;">
+                        <span>🔄 Descargar en Vivo al minuto</span>
+                        <span style="font-size: 0.74rem; background: #e0f2fe; padding: 2px 8px; border-radius: 10px;">Tiempo real</span>
+                    </button>
+                </div>
+                <div style="display: flex; justify-content: flex-end;">
+                    <button type="button" id="btn-modo-plantel-cancelar"
+                        style="width: auto !important; box-shadow: none !important; padding: 8px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #475569; font-weight: 600; font-size: 0.85rem; cursor: pointer;">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+        const cerrar = (val) => { overlay.remove(); resolve(val); };
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrar(null); });
+        document.getElementById('btn-modo-plantel-corte')?.addEventListener('click', () => cerrar('CORTE'));
+        document.getElementById('btn-modo-plantel-vivo')?.addEventListener('click', () => cerrar('VIVO'));
+        document.getElementById('btn-modo-plantel-cancelar')?.addEventListener('click', () => cerrar(null));
+    });
+}
+
+function descargarWorkbookFilasPlantel(filasExcel, dea, sufijoToast = '') {
+    const ws = XLSX.utils.json_to_sheet(filasExcel);
+    const colWidths = Object.keys(filasExcel[0] || {}).map(key => {
+        const maxLen = Math.max(
+            key.length,
+            ...filasExcel.map(r => String(r[key] || '').length)
+        );
+        return { wch: Math.min(Math.max(maxLen + 2, 10), 45) };
+    });
+    ws['!cols'] = colWidths;
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Nómina Personal");
+
+    const fechaHoy = new Date().toISOString().slice(0, 10);
+    const codigoLimpio = (dea || 'PLANTEL').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const nombreArchivo = `Nomina_Personal_${codigoLimpio}_${fechaHoy}.xlsx`;
+
+    XLSX.writeFile(wb, nombreArchivo);
+    showToast(sufijoToast ? `Nómina descargada (${sufijoToast})` : "Nómina descargada con éxito en Excel", "success");
+}
+
 /**
  * Exportación exhaustiva de la nómina completa del plantel a Excel (.xlsx)
- * Abarca todos los campos desde Cédula hasta Centro de Votación (Costo Cero / Memoria Local)
+ * - Para Directores de Plantel / Despacho y Coordinadores Municipales: usa el Corte Nocturno (11:00 p. m., 0 lecturas).
+ * - Para Usuarios de Zona y Superadmin: permite elegir entre Corte Nocturno (0 lecturas) o En Vivo al minuto.
  */
-export async function exportarNominaExcel() {
+export async function exportarNominaExcel(modoForzado = null) {
     if (window._isExportingExcel) {
         console.warn("Exportación en curso, ignorando ejecución duplicada.");
-        return;
-    }
-    window._isExportingExcel = true;
-
-    if (!window._personalPlantelData || window._personalPlantelData.length === 0) {
-        window._isExportingExcel = false;
-        showAlert("Aviso", "No hay registros de personal disponibles para exportar en este plantel.", "warning");
         return;
     }
 
@@ -4463,16 +4639,87 @@ export async function exportarNominaExcel() {
     if (!dea && window.sgh_user_data && window.sgh_user_data.jerarquia) {
         dea = window.sgh_user_data.jerarquia.plantel_codigo;
     }
-    if (!dea) {
-        const stPlantel = localStorage.getItem('plantelSeleccionado');
-        if (stPlantel) {
-            try { dea = JSON.parse(stPlantel).codigoDEA; } catch (e) { }
+    let stPlantelParsed = null;
+    const stPlantel = localStorage.getItem('plantelSeleccionado');
+    if (stPlantel) {
+        try { stPlantelParsed = JSON.parse(stPlantel); } catch (e) { }
+    }
+    if (!dea && stPlantelParsed?.codigoDEA) {
+        dea = stPlantelParsed.codigoDEA;
+    }
+    dea = String(dea || '').trim().toUpperCase();
+
+    const rolActual = window.sgh_user_data?.rol || '';
+    const esZonaOSuper = (rolActual === 'zonadmin' || rolActual === 'superadmin' || rolActual === 'admin');
+
+    let modoElegido = modoForzado;
+    if (!modoElegido) {
+        if (esZonaOSuper) {
+            modoElegido = await solicitarModoExportacionPlantelSupervision(dea);
+            if (!modoElegido) return;
+        } else {
+            modoElegido = 'CORTE';
         }
     }
 
-    // Obtener datos maestros del plantel (desde memoria, DOM o Firestore)
-    let infoPlantel = window.currentPlantelInfo || {};
+    window._isExportingExcel = true;
+
+    let infoPlantel = window.currentPlantelInfo || stPlantelParsed || {};
     const valDOM = (id) => document.getElementById(id)?.value?.trim() || '';
+    let pMunicipio = valDOM('inp-municipio')
+        || infoPlantel.municipio
+        || window.sgh_user_data?.jerarquia?.municipio
+        || window.sgh_user_data?.municipio
+        || '';
+
+    // --- CANAL 1: DESCARGA DESDE CORTE NOCTURNO (0 LECTURAS DE NÓMINA) ---
+    if (modoElegido === 'CORTE' && dea) {
+        try {
+            showToast("Preparando descarga desde el Corte Nocturno...", "info", 2500);
+            const { filas, fechaCorteLegible } = await obtenerFilasDesdeCorteNocturno({
+                municipio: pMunicipio,
+                plantelCod: dea
+            });
+            if (Array.isArray(filas) && filas.length > 0) {
+                descargarWorkbookFilasPlantel(filas, dea, `Corte Nocturno: ${fechaCorteLegible}`);
+                setTimeout(() => { window._isExportingExcel = false; }, 1200);
+                return;
+            }
+            // Si el plantel es recién creado hoy y aún no aparece en el corte de anoche, usar memoria si ya está cargada
+            if (!window._personalPlantelData || window._personalPlantelData.length === 0) {
+                window._isExportingExcel = false;
+                showAlert("Aviso", "Este plantel no registra funcionarios en el último Corte Nocturno disponible.", "info");
+                return;
+            }
+        } catch (errCorte) {
+            console.warn("Aviso leyendo Corte Nocturno para plantel, verificando memoria local:", errCorte);
+            if (!window._personalPlantelData || window._personalPlantelData.length === 0) {
+                window._isExportingExcel = false;
+                showAlert("Aviso", "No se pudo descargar el Corte Nocturno en este momento: " + (errCorte?.message || 'Error de conexión'), "warning");
+                return;
+            }
+        }
+    }
+
+    // --- CANAL 2: DESCARGA EN VIVO AL MINUTO (O RESPALDO EN MEMORIA YA CARGADA) ---
+    let fuentePersonalVivo = window._personalPlantelData;
+    if (modoElegido === 'VIVO' && dea && (!Array.isArray(fuentePersonalVivo) || fuentePersonalVivo.length === 0 || window._personalPlantelLoadedDEA !== dea)) {
+        try {
+            showToast(`Consultando nómina en vivo del plantel ${dea}...`, "info", 3000);
+            const snapVivo = await getDocs(query(collection(db, 'cargos_personal'), where('codigoDEA', '==', dea)));
+            fuentePersonalVivo = snapVivo.docs.map(d => ({ _docId: d.id, ...d.data() }));
+        } catch (errVivo) {
+            window._isExportingExcel = false;
+            showAlert("Error", "No se pudo consultar la nómina en vivo: " + (errVivo?.message || ''), "error");
+            return;
+        }
+    }
+
+    if (!fuentePersonalVivo || fuentePersonalVivo.length === 0) {
+        window._isExportingExcel = false;
+        showAlert("Aviso", "No hay registros de personal disponibles para exportar en este plantel.", "warning");
+        return;
+    }
 
     let pDenominacion = valDOM('inp-denominacion') || infoPlantel.denominacion || '';
     let pNombreNominal = valDOM('inp-nombre-nominal') || infoPlantel['nombre-plantel']?.nominal || valDOM('inp-nombre-plantel') || '';
@@ -4482,7 +4729,6 @@ export async function exportarNominaExcel() {
     }
 
     let pEstado = valDOM('inp-estado') || infoPlantel.estado || 'MÉRIDA';
-    let pMunicipio = valDOM('inp-municipio') || infoPlantel.municipio || '';
     let pParroquia = valDOM('inp-parroquia') || infoPlantel.parroquia || '';
 
     let codDep = infoPlantel.codigos?.dependencia;
@@ -4529,7 +4775,7 @@ export async function exportarNominaExcel() {
     }
 
     // Mapeo exhaustivo de la totalidad de campos institucionales (descartando vacíos / huérfanos)
-    const filasExcel = (window._personalPlantelData || [])
+    const filasExcel = (fuentePersonalVivo || [])
         .filter(emp => {
             const ced = (emp['cedula-identidad'] || emp.cedula || emp['CEDULA'] || emp['CÉDULA'] || '').toString().trim();
             const nom = (emp['nombre-apellido'] || emp['apellidos-nombres'] || emp.nombre || emp.nombres || emp['NOMBRE'] || emp['NOMBRES'] || emp['APELLIDOS Y NOMBRES'] || emp['NOMBRE Y APELLIDO'] || '').toString().trim();

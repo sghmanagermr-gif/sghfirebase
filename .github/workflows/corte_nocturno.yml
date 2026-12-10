@@ -1,0 +1,140 @@
+name: Corte Nocturno Oficial SGH Mérida (11:00 p. m. VET)
+
+on:
+  schedule:
+    # 11:00 p. m. hora de Venezuela (UTC-4 -> 03:00 UTC)
+    - cron: '0 3 * * *'
+    # 4:15 a. m. hora de Venezuela (UTC-4 -> 08:15 UTC) — Ventana automática de respaldo si a las 11 p. m. la cuota estuvo agotada
+    - cron: '15 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: corte-nocturno-sgh-merida
+  cancel-in-progress: false
+
+jobs:
+  ejecutar-corte-nocturno:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Descargar repositorio SGH Mérida
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: webapp/package-lock.json
+
+      - name: Verificar si el Corte de las 11:00 p. m. ya se ejecutó con éxito (evitar doble lectura a las 4:15 a. m.)
+        id: check_prev
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CRON_EXPR: ${{ github.event.schedule }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const isFallback = process.env.EVENT_NAME === "schedule" && process.env.CRON_EXPR === "15 8 * * *";
+            let skip = false;
+            if (isFallback && fs.existsSync("webapp/public/corte_nocturno/manifiesto.json")) {
+              const m = JSON.parse(fs.readFileSync("webapp/public/corte_nocturno/manifiesto.json", "utf8"));
+              const ageHours = (Date.now() - new Date(m.fecha_corte || 0).getTime()) / 3600000;
+              if (ageHours >= 0 && ageHours < 9) {
+                console.log("El Corte Nocturno de las 11:00 p. m. ya está vigente (" + ageHours.toFixed(1) + " h). Omitiendo corrida de respaldo (0 lecturas).");
+                skip = true;
+              }
+            }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, "skip=" + (skip ? "true" : "false") + "\n");
+          '
+
+      - name: Validar credenciales institucionales configuradas en GitHub Secrets
+        id: check_creds
+        if: steps.check_prev.outputs.skip != 'true'
+        env:
+          HAS_REFRESH: ${{ secrets.FIREBASE_REFRESH_TOKEN != '' }}
+          HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+        run: |
+          if [ "$HAS_REFRESH" != "true" ] && [ "$HAS_SA" != "true" ]; then
+            echo "::warning::Aún no se ha configurado el secreto FIREBASE_REFRESH_TOKEN o FIREBASE_SERVICE_ACCOUNT en el repositorio de GitHub."
+            echo "ready=false" >> $GITHUB_OUTPUT
+          else
+            echo "ready=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Preparar sesión de Firebase CLI / Service Account
+        if: steps.check_prev.outputs.skip != 'true' && steps.check_creds.outputs.ready == 'true'
+        env:
+          FIREBASE_REFRESH_TOKEN: ${{ secrets.FIREBASE_REFRESH_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then
+            echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sgh-sa.json"
+            echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sgh-sa.json" >> $GITHUB_ENV
+          fi
+          if [ -n "$FIREBASE_REFRESH_TOKEN" ]; then
+            mkdir -p "$HOME/.config/configstore"
+            node -e '
+              const fs = require("fs");
+              const path = require("path");
+              const p = path.join(process.env.HOME, ".config", "configstore", "firebase-tools.json");
+              fs.writeFileSync(p, JSON.stringify({
+                tokens: {
+                  refresh_token: process.env.FIREBASE_REFRESH_TOKEN,
+                  expires_at: 0
+                }
+              }, null, 2));
+            '
+          fi
+
+      - name: Instalar dependencias de la aplicación web
+        if: steps.check_prev.outputs.skip != 'true' && steps.check_creds.outputs.ready == 'true'
+        working-directory: webapp
+        run: npm ci
+
+      - name: Extraer Corte Nocturno y Estadísticas de Solvencia desde Firestore
+        id: run_corte
+        if: steps.check_prev.outputs.skip != 'true' && steps.check_creds.outputs.ready == 'true'
+        env:
+          FIREBASE_REFRESH_TOKEN: ${{ secrets.FIREBASE_REFRESH_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          set +e
+          node scripts/ejecutar_corte_nocturno.mjs
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 42 ]; then
+            echo "::notice::Cuota diaria temporalmente alcanzada a las 11:00 p. m.; la ventana automática de las 4:15 a. m. completará el corte."
+            echo "completed=false" >> $GITHUB_OUTPUT
+            exit 0
+          elif [ "$CODE" -ne 0 ]; then
+            exit $CODE
+          fi
+          echo "completed=true" >> $GITHUB_OUTPUT
+
+      - name: Compilar aplicación SGH Mérida con el nuevo Corte Nocturno
+        if: steps.run_corte.outputs.completed == 'true'
+        working-directory: webapp
+        run: npm run build
+
+      - name: Publicar Corte Nocturno actualizado en Firebase Hosting
+        if: steps.run_corte.outputs.completed == 'true'
+        run: npx --yes firebase-tools deploy --only hosting --project sgh-merida
+
+      - name: Guardar manifiesto y corte cifrado en el repositorio
+        if: steps.run_corte.outputs.completed == 'true'
+        run: |
+          git config user.name "SGH Mérida Robot Nocturno"
+          git config user.email "sistemagestionhumanamr@gmail.com"
+          git add webapp/public/resumen_estadisticas.json webapp/public/corte_nocturno/
+          if ! git diff --cached --quiet; then
+            FECHA=$(date -u +"%Y-%m-%d %H:%M UTC")
+            git commit -m "chore(corte-nocturno): actualización automática diaria ($FECHA) [skip ci]"
+            git push origin HEAD:main
+          fi
