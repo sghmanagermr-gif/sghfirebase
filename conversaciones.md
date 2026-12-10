@@ -12968,3 +12968,15 @@ Creo que solo 2 están en el RAC.xlsx"
 > Ya incrementé la versión a v2.38.20 en [package.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/package.json) e [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) con compilación limpia. Ahora estoy actualizando [bitacora.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/bitacora.md), [versiones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/versiones.md) y [conversaciones.md](file:///c:/Proyectos/sgh-mr%20-%20firebase/conversaciones.md).
 > 
 > Protocolo de cierre completado satisfactoriamente para la versión v2.38.20: versión actualizada y compilada sin errores, registro técnico documentado en bitacora.md y versiones.md, historial íntegro de conversaciones respaldado en conversaciones.md y cambios subidos al repositorio remoto en GitHub (origin/main), manteniendo sin cambios el entorno en vivo de Firebase Hosting hasta que usted indique el momento de publicar.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Publícalo en Firebase
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Despliegue en producción completado y verificado en vivo en https://sgh-merida.web.app bajo la versión v2.38.20 (con encabezados unificados, luces navideñas de costo cero y tarjeta de Solvencia oculta temporalmente hasta ejecutar el corte en vivo tras el reinicio de cuota).

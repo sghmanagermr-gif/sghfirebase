@@ -125,6 +125,7 @@ jobs:
 
       - name: Publicar Corte Nocturno actualizado en Firebase Hosting
         if: steps.run_corte.outputs.completed == 'true'
+        working-directory: webapp
         run: npx --yes firebase-tools deploy --only hosting --project sgh-merida
 
       - name: Guardar manifiesto y corte cifrado en el repositorio
