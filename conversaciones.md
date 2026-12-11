@@ -13210,3 +13210,15 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Protocolo de cierre completado satisfactoriamente para la versión v2.38.21: versión incrementada y compilada sin errores en webapp/package.json, webapp/index.html, scripts/ejecutar_corte_nocturno.mjs y webapp/public/resumen_estadisticas.json; bitacora.md, versiones.md y conversaciones.md actualizados; respaldo subido a GitHub (origin/main). En espera de su indicación expresa para desplegar en vivo en Firebase Hosting.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí lo autorizo
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Despliegue en producción completado y verificado en vivo en https://sgh-merida.web.app bajo la versión v2.38.21, con la tarjeta y el tablero Solvencia RAC y Bienestar activos a cero lecturas sobre las cifras actualizadas de hoy (737 de 1.228 instituciones al 100 % y 28.828 registros en el Corte Nocturno cifrado).
