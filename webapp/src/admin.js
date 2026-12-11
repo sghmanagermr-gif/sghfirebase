@@ -647,8 +647,7 @@ export function initAdminDashboard(dbInstance, user) {
     const cardAspiradora = document.getElementById('card-pizarra-aspiradora');
     const cardCorteSheets = document.getElementById('card-pizarra-corte-sheets');
     const cardSolvencia = document.getElementById('card-pizarra-solvencia');
-    // Interruptor temporal: oculta Solvencia RAC y Bienestar hasta ejecutar el corte en vivo actualizado
-    const mostrarModuloSolvencia = false;
+    const mostrarModuloSolvencia = true;
 
     if (btnHeaderPizarra) btnHeaderPizarra.style.cursor = tienePermiso('estadisticas') ? 'pointer' : 'default';
     if (cardUsuarios) cardUsuarios.style.cursor = tienePermiso('validacion') ? 'pointer' : 'default';

@@ -12980,3 +12980,233 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Despliegue en producción completado y verificado en vivo en https://sgh-merida.web.app bajo la versión v2.38.20 (con encabezados unificados, luces navideñas de costo cero y tarjeta de Solvencia oculta temporalmente hasta ejecutar el corte en vivo tras el reinicio de cuota).
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectados: escuelaramonmorenoviloria@gmail.com
+
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> hay un protocolo que se llama correo_afectado o correos_afectados, que se usa para cambiar la contraseña de los usuarios. Necesito usarlo con escuelaramonmorenoviloria@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya ejecuté el protocolo completo de rescate de acceso para el correo escuelaramonmorenoviloria@gmail.com (sin consumir lecturas de Firestore).
+> 
+> ### Lo que se verificó y regularizó:
+> - **Plantel vinculado:** Escuela Estadal Monte Bello Bajo / Epónimo Ramón Moreno Viloria (código DEA OD04191407), Parroquia Tucaní, Municipio Caracciolo Parra, Dependencia Estadal.
+> - **Directora registrada:** Marilis Rodríguez.
+> - **Verificación de correo activada:** Su cuenta tenía pendiente la confirmación del correo electrónico, por lo que ya quedó verificada directamente en el sistema de acceso para evitar bloqueos al entrar.
+> - **Perfil institucional asegurado:** Confirmado como Director de Plantel aprobado y enlazado al código OD04191407.
+> 
+> ### Enlace directo para cambio de contraseña:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=uu_Bl4w6meKyifM6Ye2zCf7zYoLLwX96tafqZlKr0JoAAAGiX8jc5Q&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> ### Mensaje listo para enviar por WhatsApp a la directora:
+> 
+> Estimada Prof. Marilis Rodríguez (Escuela Ramón Moreno Viloria - OD04191407):
+> 
+> Su acceso al Sistema de Gestión Humana (SGH Mérida) con el correo escuelaramonmorenoviloria@gmail.com ya fue verificado y regularizado.
+> 
+> Para establecer su nueva contraseña e ingresar al sistema, haga clic en el siguiente enlace oficial seguro:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=uu_Bl4w6meKyifM6Ye2zCf7zYoLLwX96tafqZlKr0JoAAAGiX8jc5Q&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> Luego ingrese nuevamente a https://sgh-merida.web.app con su correo y la nueva clave que acaba de crear.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectado: ramirezmorenoricardoramirez@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya ejecuté el protocolo completo de rescate y cambio de contraseña para el correo ramirezmorenoricardoramirez@gmail.com (sin consumir lecturas de Firestore).
+> 
+> ### Lo que se verificó y regularizó:
+> - **Plantel vinculado:** Escuela Estadal El Rincón / Epónimo Ricardo Ramírez Moreno (código DEA OD03621407), Parroquia Tucaní, Municipio Caracciolo Parra, Dependencia Estadal.
+> - **Directora registrada:** Lorena Paredes.
+> - **Cuenta y perfil regularizados:** Su correo ya estaba verificado; confirmé su perfil aprobado como Directora de Plantel enlazado a OD03621407 y completé el dato del municipio Caracciolo Parra en su ficha de usuario (estaba vacío).
+> - **Enlace directo de cambio de clave generado:** Ya quedó listo para que la directora cree su nueva contraseña de inmediato.
+> 
+> ### Enlace directo para cambio de contraseña:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=WBgyXmt-gCuOpPvdLFP1oKHIO-AYvD-WTqdWoaftdYwAAAGiX-6NQw&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> ### Mensaje listo para enviar por WhatsApp a la directora:
+> 
+> Estimada Prof. Lorena Paredes (Escuela Ricardo Ramírez Moreno - OD03621407):
+> 
+> Su acceso al Sistema de Gestión Humana (SGH Mérida) con el correo ramirezmorenoricardoramirez@gmail.com ya fue verificado y regularizado.
+> 
+> Para establecer su nueva contraseña e ingresar al sistema, haga clic en el siguiente enlace oficial seguro:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=WBgyXmt-gCuOpPvdLFP1oKHIO-AYvD-WTqdWoaftdYwAAAGiX-6NQw&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> Luego ingrese nuevamente a https://sgh-merida.web.app con su correo y la nueva clave que acaba de crear.
+> 
+> ¿Los resultados fueron satisfactorios?
+> 
+> El servidor tuvo un reinicio técnico (por lo que se detuvo la ventana de prueba local, mientras que la página en vivo en https://sgh-merida.web.app sigue funcionando con normalidad).
+> 
+> Quedo atento a su confirmación sobre los enlaces de cambio de clave para escuelaramonmorenoviloria@gmail.com y ramirezmorenoricardoramirez@gmail.com, o si necesita que vuelva a encender el servidor local.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectado: escuelaosegregoriohernandez@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya ejecuté el protocolo completo de rescate de acceso para el correo escuelaosegregoriohernandez@gmail.com (sin consumir lecturas de Firestore).
+> 
+> ### Lo que se verificó y regularizó:
+> - **Plantel vinculado:** Escuela Estadal Las Malvinas / Epónimo José Gregorio Hernández (código DEA OD04231407), Parroquia Tucaní, Municipio Caracciolo Parra, Dependencia Estadal.
+> - **Director registrado:** Joel Gutiérrez (C.I. 15.142.522).
+> - **Verificación de correo activada:** La cuenta tenía pendiente la confirmación del correo electrónico, por lo que ya quedó verificada directamente en el sistema de acceso para evitar bloqueos al entrar.
+> - **Perfil institucional asegurado:** Confirmado como Director de Plantel aprobado y enlazado al código OD04231407 (con su dirección exacta escrita sin "j", tal como fue creada originalmente en el sistema).
+> 
+> ### Enlace directo para cambio de contraseña:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=bQUp-XKrfG4W1f1cyxf58gbhDiZtK-5CJKngzisNw0oAAAGiYje0kQ&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> ### Mensaje listo para enviar por WhatsApp al director:
+> 
+> Estimado Prof. Joel Gutiérrez (Escuela José Gregorio Hernández - OD04231407):
+> 
+> Su acceso al Sistema de Gestión Humana (SGH Mérida) con el correo escuelaosegregoriohernandez@gmail.com ya fue verificado y regularizado.
+> 
+> Para establecer su nueva contraseña e ingresar al sistema, haga clic en el siguiente enlace oficial seguro:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=bQUp-XKrfG4W1f1cyxf58gbhDiZtK-5CJKngzisNw0oAAAGiYje0kQ&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> Luego ingrese nuevamente a https://sgh-merida.web.app escribiendo exactamente ese correo y la nueva clave que acaba de crear.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectado: escuelaemprendimientodaysimba@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Listo. Ya ejecuté el protocolo completo de rescate de acceso para el correo escuelaemprendimientodaysimba@gmail.com (sin consumir lecturas de Firestore).
+> 
+> ### Lo que se verificó y regularizó:
+> - **Plantel vinculado:** Escuela para el Emprendimiento Daysi Matilde Bravo Álvarez (código DEA ON13841414), Parroquia Santa Elena de Arenales, Municipio Obispo Ramos de Lora, Dependencia Estadal.
+> - **Estado de la cuenta:** Confirmada activa y con el correo electrónico ya verificado en el sistema de acceso.
+> - **Perfil institucional asegurado:** Confirmado como Director de Plantel aprobado y enlazado al código ON13841414.
+> 
+> ### Enlace directo para cambio de contraseña:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=UGf_Oj9x7rq2p9DPuWSoA_MVr1P1XWnwXBqpwIE_jlQAAAGiYjnJng&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> ### Mensaje listo para enviar por WhatsApp a la dirección del plantel:
+> 
+> Estimada Dirección (Escuela para el Emprendimiento Daysi Matilde Bravo Álvarez - ON13841414):
+> 
+> Su acceso al Sistema de Gestión Humana (SGH Mérida) con el correo escuelaemprendimientodaysimba@gmail.com ya fue verificado y regularizado.
+> 
+> Para establecer su nueva contraseña e ingresar al sistema, haga clic en el siguiente enlace oficial seguro:
+> https://sgh-merida.firebaseapp.com/__/auth/action?mode=resetPassword&oobCode=UGf_Oj9x7rq2p9DPuWSoA_MVr1P1XWnwXBqpwIE_jlQAAAGiYjnJng&apiKey=AIzaSyDSdDRB10kbtor5ROR50AsCxVmk0fOpqFo&lang=es-419
+> 
+> Luego ingrese nuevamente a https://sgh-merida.web.app con su correo y la nueva clave que acaba de crear.
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Creo que ahora si tenemos buenas metricas para usar los json
+> [Archivos adjuntos en el mensaje: 1]
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Acabo de confirmar que Firebase respondió con la cuota libre esta mañana y ya puse en marcha la toma de la foto en vivo con [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) usando el nuevo separador de libro. En este momento ya aseguró los 1.227 planteles y está recorriendo toda la nómina actual de personal; en cuanto termine en menos de un minuto le muestro los números reales de hoy.
+> 
+> ¡Excelente! Acabo de tomar la **foto completa en vivo** directamente desde Firebase con [ejecutar_corte_nocturno.mjs](file:///c:/Proyectos/sgh-mr%20-%20firebase/scripts/ejecutar_corte_nocturno.mjs) usando el separador de libro (de principio a fin sin cortes ni lecturas repetidas), y ya encendí de nuevo la tarjeta **Solvencia RAC y Bienestar** en su servidor local para que la evalúe antes de subirla a internet.
+> 
+> ### Cifras reales capturadas hoy (11 de diciembre):
+> - **Instituciones evaluadas:** 1.228 en todo el estado (23 municipios y Planta Central), con **28.828 trabajadores activos**.
+> - **Solvencia al 100 % en ambos rubros:** **737 de 1.228** instituciones ya están totalmente solventes en RAC Pedagógico y Bienestar Social.
+> - **Detalle Pedagógico RAC (docentes frente a aula):** **9.286 de 13.399** docentes ya tienen completa su información pedagógica.
+> - **Datos de Bienestar Social (todo el personal):** **26.051 de 28.828** trabajadores ya tienen sus datos completos.
+> - **Caso testigo OD14321419 (Complejo Educativo Laureano Maldonado):** Ya aparece totalmente cuadrado con la realidad de la ficha (**10 de 10** docentes en RAC Pedagógico y **25 de 25** trabajadores en Bienestar Social), y el municipio **Santos Marquina** ya refleja **16 de 18** planteles al 100 %.
+> 
+> ### Qué quedó actualizado en local (aún sin subir a Firebase Hosting):
+> - [resumen_estadisticas.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/public/resumen_estadisticas.json) y los **24 paquetes cifrados del Corte Nocturno** (4,36 MB en total) con toda la carga real hasta esta mañana.
+> - Activada la visibilidad de la octava tarjeta y del botón **Solvencia** en [index.html](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/index.html) y [admin.js](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/src/admin.js).
+> - Compilación limpia realizada y servidor local encendido listo para sus pruebas en:
+>   http://localhost:5173/ (o en su red local http://192.168.110.115:5173/ )
+> 
+> ¿Los resultados fueron satisfactorios?
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> ¿ahora si desplegamos en Firebase y cada responsable ve el boton Solvencia RAC y Bienestar Social no agotará la cuota?
+
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> ¿ahora si desplegamos en Firebase y cada responsable ve el boton Solvencia RAC y Bienestar Social agotará la cuota?
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> **No, usar la tarjeta Solvencia RAC y Bienestar Social no agotará la cuota.**
+> 
+> Pueden entrar cientos de responsables durante todo el día a revisar municipios, filtrar escuelas pendientes y copiar listados para WhatsApp con un gasto de **cero (0) lecturas en Firebase**, porque toda esa pantalla se alimenta del archivo [resumen_estadisticas.json](file:///c:/Proyectos/sgh-mr%20-%20firebase/webapp/public/resumen_estadisticas.json) que acabamos de actualizar hoy.
+> 
+> ### Cómo queda el consumo real si publicamos en Firebase ahora:
+> 
+> 1. **Navegación completa en Solvencia RAC y Bienestar (0 lecturas):**
+>    Ver los 23 municipios y Planta Central, abrir cada escuela, usar los filtros de pendientes o solventes, y presionar **Copiar listado para WhatsApp** consume **cero lecturas** en la base de datos.
+> 2. **Descargas Excel con Corte Nocturno (0 lecturas de nómina):**
+>    Los **Directores** y los **Coordinadores Municipales** solo ven el botón de **Descargar Corte Nocturno**, que descarga desde los paquetes cifrados (apenas 1 sola lectura por sesión para validar la llave oficial, en lugar de leer miles de expedientes cada vez).
+> 3. **Los únicos botones que sí leen la base de datos (y solo los ven Zona Educativa y Súper Administrador):**
+>    - **Actualizar en Vivo (dentro de Solvencia):** no lo ven ni los directores ni los coordinadores municipales. Si Zona lo presiona dentro de **un municipio**, solo lee las portadas de ese municipio (entre **15 y 118 lecturas**). Si lo presiona para **todo el estado**, lee las **1.227 portadas** de escuelas (nunca los 28.828 trabajadores).
+>    - **Descargar en Vivo al minuto (en Excel):** también exclusivo de Zona y Súper Administrador. Este sí lee los registros vivos del ámbito que elijan (si piden todo el estado en vivo, lee los **28.828 cargos**). La recomendación es usar siempre **Descargar Corte Nocturno** y dejar la descarga en vivo solo para una urgencia muy puntual.
+> 
+> ### Una aclaratoria honesta para el día de hoy:
+> - Esta mañana ya utilizamos unas **30.500 lecturas** para tomar la foto fresca que usted pidió.
+> - Si la cuenta se mantiene bajo el límite gratuito estándar de 50.000 lecturas diarias (aunque en su captura de ayer se registraron 103.000 lecturas acumuladas en 24 horas), quedarían aproximadamente **19.500 lecturas** libres para que los directores trabajen hoy cargando personal y matrícula.
+> - Precisamente por eso **conviene publicar hoy mismo la tarjeta**: así los coordinadores pueden hacer todo el seguimiento desde el archivo de hoy sin gastar lecturas de los planteles, y mañana la rutina nocturna mantiene la foto al día automáticamente.
+> 
+> Si usted ya probó los resultados en http://localhost:5173/ y me confirma su aprobación, cierro la actualización en bitácora, subo a GitHub y publico en Firebase cuando usted me indique.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí aprobado
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo de cierre completado satisfactoriamente para la versión v2.38.21: versión incrementada y compilada sin errores en webapp/package.json, webapp/index.html, scripts/ejecutar_corte_nocturno.mjs y webapp/public/resumen_estadisticas.json; bitacora.md, versiones.md y conversaciones.md actualizados; respaldo subido a GitHub (origin/main). En espera de su indicación expresa para desplegar en vivo en Firebase Hosting.

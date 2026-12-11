@@ -1,6 +1,6 @@
 {
-  "fecha_corte": "2026-12-10T01:19:43.297Z",
-  "total_registros": 28795,
+  "fecha_corte": "2026-12-11T11:04:14.190Z",
+  "total_registros": 28828,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
     "PLANTA CENTRAL": {
@@ -10,108 +10,108 @@
     },
     "TOVAR": {
       "archivo": "TOVAR.bin",
-      "registros": 1678,
-      "bytes": 279098
+      "registros": 1689,
+      "bytes": 288596
     },
     "ANDRES BELLO": {
       "archivo": "ANDRES_BELLO.bin",
-      "registros": 567,
-      "bytes": 80300
+      "registros": 568,
+      "bytes": 83722
     },
     "LIBERTADOR": {
       "archivo": "LIBERTADOR.bin",
-      "registros": 6356,
-      "bytes": 1081106
+      "registros": 6385,
+      "bytes": 1120515
     },
     "ALBERTO ADRIANI": {
       "archivo": "ALBERTO_ADRIANI.bin",
-      "registros": 3406,
-      "bytes": 495093
+      "registros": 3408,
+      "bytes": 504470
     },
     "GUARAQUE": {
       "archivo": "GUARAQUE.bin",
       "registros": 523,
-      "bytes": 70302
+      "bytes": 72537
     },
     "CARACCIOLO PARRA": {
       "archivo": "CARACCIOLO_PARRA.bin",
-      "registros": 666,
-      "bytes": 100282
+      "registros": 671,
+      "bytes": 104270
     },
     "OBISPO RAMOS DE LORA": {
       "archivo": "OBISPO_RAMOS_DE_LORA.bin",
-      "registros": 1004,
-      "bytes": 141638
+      "registros": 1019,
+      "bytes": 146565
     },
     "ANTONIO PINTO SALINA": {
       "archivo": "ANTONIO_PINTO_SALINA.bin",
-      "registros": 1156,
-      "bytes": 179768
+      "registros": 1157,
+      "bytes": 183924
     },
     "CAMPO ELIAS": {
       "archivo": "CAMPO_ELIAS.bin",
       "registros": 3224,
-      "bytes": 560897
+      "bytes": 576346
     },
     "PUEBLO LLANO": {
       "archivo": "PUEBLO_LLANO.bin",
-      "registros": 661,
-      "bytes": 81789
+      "registros": 621,
+      "bytes": 82256
     },
     "RIVAS DAVILA": {
       "archivo": "RIVAS_DAVILA.bin",
-      "registros": 745,
-      "bytes": 122449
+      "registros": 740,
+      "bytes": 124727
     },
     "ARZOBISPO CHACON": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 823,
-      "bytes": 113482
+      "registros": 828,
+      "bytes": 116398
     },
     "RANGEL": {
       "archivo": "RANGEL.bin",
-      "registros": 1004,
-      "bytes": 123242
+      "registros": 1021,
+      "bytes": 127561
     },
     "CARDENAL QUINTERO": {
       "archivo": "CARDENAL_QUINTERO.bin",
       "registros": 435,
-      "bytes": 61951
+      "bytes": 63510
     },
     "MIRANDA": {
       "archivo": "MIRANDA.bin",
       "registros": 861,
-      "bytes": 110723
+      "bytes": 115690
     },
     "TULIO FEBRES": {
       "archivo": "TULIO_FEBRES.bin",
-      "registros": 1102,
-      "bytes": 177325
+      "registros": 1109,
+      "bytes": 183860
     },
     "JULIO CESAR": {
       "archivo": "JULIO_CESAR.bin",
-      "registros": 525,
-      "bytes": 74383
+      "registros": 523,
+      "bytes": 77806
     },
     "JUSTO BRICEÑO": {
       "archivo": "JUSTO_BRICENO.bin",
-      "registros": 380,
-      "bytes": 44344
+      "registros": 349,
+      "bytes": 44333
     },
     "SUCRE": {
       "archivo": "SUCRE.bin",
-      "registros": 2280,
-      "bytes": 348632
+      "registros": 2295,
+      "bytes": 359009
     },
     "ZEA": {
       "archivo": "ZEA.bin",
-      "registros": 401,
-      "bytes": 60972
+      "registros": 399,
+      "bytes": 61209
     },
     "SANTOS MARQUINA": {
       "archivo": "SANTOS_MARQUINA.bin",
-      "registros": 471,
-      "bytes": 74728
+      "registros": 476,
+      "bytes": 77173
     },
     "ARICAGUA": {
       "archivo": "ARICAGUA.bin",
@@ -125,53 +125,53 @@
     },
     "JULIO CESAR SALAS": {
       "archivo": "JULIO_CESAR.bin",
-      "registros": 525,
-      "bytes": 74383
+      "registros": 523,
+      "bytes": 77806
     },
     "JULIO CÉSAR SALAS": {
       "archivo": "JULIO_CESAR.bin",
-      "registros": 525,
-      "bytes": 74383
+      "registros": 523,
+      "bytes": 77806
     },
     "CARACCIOLO PARRA OLMEDO": {
       "archivo": "CARACCIOLO_PARRA.bin",
-      "registros": 666,
-      "bytes": 100282
+      "registros": 671,
+      "bytes": 104270
     },
     "ANTONIO PINTO SALINAS": {
       "archivo": "ANTONIO_PINTO_SALINA.bin",
-      "registros": 1156,
-      "bytes": 179768
+      "registros": 1157,
+      "bytes": 183924
     },
     "TULIO FEBRES CORDERO": {
       "archivo": "TULIO_FEBRES.bin",
-      "registros": 1102,
-      "bytes": 177325
+      "registros": 1109,
+      "bytes": 183860
     },
     "ANDRÉS BELLO": {
       "archivo": "ANDRES_BELLO.bin",
-      "registros": 567,
-      "bytes": 80300
+      "registros": 568,
+      "bytes": 83722
     },
     "CAMPO ELÍAS": {
       "archivo": "CAMPO_ELIAS.bin",
       "registros": 3224,
-      "bytes": 560897
+      "bytes": 576346
     },
     "ARZOBISPO CHACÓN": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 823,
-      "bytes": 113482
+      "registros": 828,
+      "bytes": 116398
     },
     "RIVAS DÁVILA": {
       "archivo": "RIVAS_DAVILA.bin",
-      "registros": 745,
-      "bytes": 122449
+      "registros": 740,
+      "bytes": 124727
     },
     "JUSTO BRICENO": {
       "archivo": "JUSTO_BRICENO.bin",
-      "registros": 380,
-      "bytes": 44344
+      "registros": 349,
+      "bytes": 44333
     },
     "PLANTA_CENTRAL": {
       "archivo": "PLANTA_CENTRAL.bin",

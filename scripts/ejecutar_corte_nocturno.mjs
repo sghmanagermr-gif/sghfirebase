@@ -1092,7 +1092,7 @@ async function main() {
   const resultadoResumen = {
     fecha_generacion: fechaCorteISO,
     origen: 'Corte Nocturno Oficial SGH Mérida (Zero-Cost)',
-    version: '2.38.20',
+    version: '2.38.21',
     fecha_corte: fechaCorteISO,
     descripcion_corte: 'Corte Consolidado SGH Mérida con Solvencia RAC Pedagógico y Bienestar Social',
     global,

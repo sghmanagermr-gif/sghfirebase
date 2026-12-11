@@ -4,6 +4,20 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.21 (11 de Diciembre de 2026)
+
+- **Ejecución de Corte Real en Vivo sobre Cloud Firestore, Regeneración Integral del Tablero de Solvencia y Paquetes Cifrados del Corte Nocturno, y Activación de la Tarjeta **Solvencia RAC y Bienestar** (`resumen_estadisticas.json`, `corte_nocturno/*.bin`, `admin.js`, `index.html`, `package.json`):**
+  - **Extracción en Vivo Completa con "Separador de Libro" (11 de Diciembre de 2026):**
+    - Se ejecutó `scripts/ejecutar_corte_nocturno.mjs --desde-cero` contra la base de datos viva de producción en un solo recorrido limpio (`1m 38s`), procesando **1.226 planteles válidos** y **28.828 cargos activos válidos** (consolidadas **1.228 instituciones** entre los 23 municipios y Planta Central).
+    - Métricas reales consolidadas al corte (`2026-12-11T11:04:14.190Z`): **737 / 1.228 instituciones al 100 %** en ambos rubros, **9.286 / 13.399 docentes de aula** con Detalle Pedagógico RAC completo y **26.051 / 28.828 trabajadores** con Datos de Bienestar Social completos (validado el caso testigo `OD14321419` con `10/10` RAC y `25/25` Bienestar).
+    - Regenerados los 24 paquetes binarios cifrados con `AES-256-GCM + GZIP` (`webapp/public/corte_nocturno/*.bin`, `4,36 MB`) y sincronizado `configuracion/solvencia_resumen` en Firestore.
+  - **Habilitación Operativa del Módulo de Solvencia RAC y Bienestar (`mostrarModuloSolvencia = true`):**
+    - Se habilitó la visibilidad de `#card-pizarra-solvencia` y `#admin-subnav-solvencia` en `admin.js` e `index.html` operando sobre `resumen_estadisticas.json` a costo de **0 lecturas Firestore** para todos los responsables (`superadmin`, `zonadmin` y `munadmin`), reservando las consultas en vivo únicamente para los botones explícitos de Zona Educativa y Superadmin.
+  - **Operaciones de Rescate de Acceso (`correos_afectados`):**
+    - Regularización de acceso, verificación de cuenta, aseguramiento de perfil `plaadmin` y emisión de enlaces OOB de restablecimiento de contraseña para `escuelaramonmorenoviloria@gmail.com` (`OD04191407`, Caracciolo Parra) y `escuelaemprendimientodaysimba@gmail.com` (`ON13841414`, Obispo Ramos de Lora) con 0 lecturas de Firestore.
+
+---
+
 ### v2.38.20 (10 de Diciembre de 2026)
 
 - **Guirnalda de Luces Navideñas Animadas Zero-Cost en Todos los Encabezados Unificados (`index.html`, `styles.css`, `package.json`):**
