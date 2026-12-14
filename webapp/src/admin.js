@@ -1984,6 +1984,94 @@ export function initAdminDashboard(dbInstance, user) {
     if (resumenData.global) {
       resumenData.global.solvencia = nuevoGlobal;
     }
+
+    const aliasesSolvencia = {
+      'ANDRÉS BELLO': 'ANDRES BELLO',
+      'ANTONIO PINTO SALINAS': 'ANTONIO PINTO SALINA',
+      'CARACCIOLO PARRA OLMEDO': 'CARACCIOLO PARRA',
+      'JULIO CÉSAR SALAS': 'JULIO CESAR',
+      'JULIO CESAR SALAS': 'JULIO CESAR',
+      'TULIO FEBRES CORDERO': 'TULIO FEBRES',
+      'CAMPO ELÍAS': 'CAMPO ELIAS',
+      'ARZOBISPO CHACÓN': 'ARZOBISPO CHACON',
+      'RIVAS DÁVILA': 'RIVAS DAVILA',
+      'JUSTO BRICENO': 'JUSTO BRICEÑO',
+      'PLANTA_CENTRAL': 'PLANTA CENTRAL'
+    };
+    Object.entries(aliasesSolvencia).forEach(([aliasKey, canonKey]) => {
+      if (resumenData.porMunicipio[canonKey]?.solvencia && resumenData.porMunicipio[aliasKey]) {
+        resumenData.porMunicipio[aliasKey].solvencia = resumenData.porMunicipio[canonKey].solvencia;
+      }
+    });
+  }
+
+  const SOLVENCIA_VIVO_SESSION_KEY = 'sgh_solvencia_vivo_cache_v1';
+
+  function guardarSolvenciaVivoEnSesion(resumenData) {
+    if (!resumenData?._ultimaSyncVivo || !resumenData?.porMunicipio) return;
+    try {
+      const porMun = {};
+      [...getMunicipios(), 'PLANTA CENTRAL'].forEach(m => {
+        if (resumenData.porMunicipio[m]?.solvencia) {
+          porMun[m] = resumenData.porMunicipio[m].solvencia;
+        }
+      });
+      sessionStorage.setItem(SOLVENCIA_VIVO_SESSION_KEY, JSON.stringify({
+        _ultimaSyncVivo: resumenData._ultimaSyncVivo,
+        fechaBaseArchivo: resumenData.fecha_corte || resumenData.fecha_generacion || '',
+        globalSolvencia: resumenData.global?.solvencia || null,
+        porMun
+      }));
+    } catch (e) {}
+  }
+
+  function aplicarSolvenciaMasReciente(resumenArchivo) {
+    if (!resumenArchivo?.porMunicipio) return resumenArchivo;
+    const tsArchivo = new Date(resumenArchivo.fecha_corte || resumenArchivo.fecha_generacion || 0).getTime() || 0;
+
+    let fuenteVivo = null;
+    const mem = window._cacheResumenData;
+    if (mem?._ultimaSyncVivo && mem?.porMunicipio) {
+      const tsMem = new Date(mem._ultimaSyncVivo).getTime() || 0;
+      if (tsMem > tsArchivo) {
+        const porMun = {};
+        [...getMunicipios(), 'PLANTA CENTRAL'].forEach(m => {
+          if (mem.porMunicipio[m]?.solvencia) porMun[m] = mem.porMunicipio[m].solvencia;
+        });
+        fuenteVivo = {
+          _ultimaSyncVivo: mem._ultimaSyncVivo,
+          globalSolvencia: mem.global?.solvencia || null,
+          porMun
+        };
+      }
+    }
+
+    if (!fuenteVivo) {
+      try {
+        const raw = sessionStorage.getItem(SOLVENCIA_VIVO_SESSION_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const tsSes = new Date(parsed?._ultimaSyncVivo || 0).getTime() || 0;
+          if (tsSes > tsArchivo && parsed?.porMun) {
+            fuenteVivo = parsed;
+          } else if (tsArchivo >= tsSes) {
+            sessionStorage.removeItem(SOLVENCIA_VIVO_SESSION_KEY);
+          }
+        }
+      } catch (e) {}
+    }
+
+    if (fuenteVivo) {
+      Object.entries(fuenteVivo.porMun || {}).forEach(([m, solvObj]) => {
+        if (resumenArchivo.porMunicipio[m]) {
+          resumenArchivo.porMunicipio[m].solvencia = solvObj;
+        }
+      });
+      recalcularTotalesSolvenciaResumen(resumenArchivo);
+      resumenArchivo._ultimaSyncVivo = fuenteVivo._ultimaSyncVivo;
+    }
+
+    return resumenArchivo;
   }
 
   function renderSolvenciaCompleta(resumenData, filtroMun = null) {
@@ -2562,6 +2650,7 @@ export function initAdminDashboard(dbInstance, user) {
       recalcularTotalesSolvenciaResumen(resumenData);
       resumenData._ultimaSyncVivo = new Date().toISOString();
       window._cacheResumenData = resumenData;
+      guardarSolvenciaVivoEnSesion(resumenData);
 
       const selPizarraMun = document.getElementById('sel-filtro-pizarra-mun');
       const munPizarra = (selPizarraMun && selPizarraMun.value && selPizarraMun.value !== 'ESTADAL')
@@ -3689,12 +3778,12 @@ export function initAdminDashboard(dbInstance, user) {
         renderStatValue(elUsuarios, usuariosLocales.length > 0 ? usuariosLocales.length : '-');
       }
 
-      // 2. Cargar Ficha Resumen (Zero-Cost: Prioridad a corte estático local precompilado de 0 lecturas)
+      // 2. Cargar Ficha Resumen (Zero-Cost: Prioridad estricta a la última actualización de resumen_estadisticas.json con 0 lecturas)
       let resumenData = null;
 
-      // Intento A: Carga de alta velocidad del corte estático compilado (0 lecturas, 0 costo)
+      // Intento A: Carga fresca sin caché del navegador del corte estático compilado (0 lecturas, 0 costo)
       try {
-        const resp = await fetch('/resumen_estadisticas.json?v=' + Date.now());
+        const resp = await fetch('/resumen_estadisticas.json?v=' + Date.now(), { cache: 'no-store' });
         if (resp.ok) {
           resumenData = await resp.json();
         }
@@ -3702,19 +3791,16 @@ export function initAdminDashboard(dbInstance, user) {
         console.warn("[Zero-Cost Shield] Error al cargar resumen estático local:", errFetch);
       }
 
-      // Intento B: Comprobar si Firestore tiene un corte más reciente o actuar de respaldo
-      try {
-        const snapRes = await getDoc(doc(db, 'estadisticas', 'resumen_global'));
-        if (snapRes.exists()) {
-          const cloudResumen = snapRes.data();
-          const fechaCloud = new Date(cloudResumen.fecha_corte || cloudResumen.fecha_generacion || 0).getTime();
-          const fechaLocal = new Date(resumenData?.fecha_corte || resumenData?.fecha_generacion || 0).getTime();
-          if (!resumenData || (fechaCloud > fechaLocal && cloudResumen.global?.solvencia)) {
-            resumenData = cloudResumen;
+      // Intento B: Solo como respaldo de emergencia si el archivo estático no respondió
+      if (!resumenData) {
+        try {
+          const snapRes = await getDoc(doc(db, 'estadisticas', 'resumen_global'));
+          if (snapRes.exists()) {
+            resumenData = snapRes.data();
           }
+        } catch (errDb) {
+          console.warn("[Zero-Cost Shield] Lectura Firestore inaccesible o cuota alcanzada.");
         }
-      } catch (errDb) {
-        console.warn("[Zero-Cost Shield] Lectura Firestore inaccesible o cuota alcanzada, usando respaldo local.");
       }
 
       if (!resumenData) {
@@ -3724,21 +3810,11 @@ export function initAdminDashboard(dbInstance, user) {
         return;
       }
 
+      // Conservar sincronización en vivo únicamente si su marca de tiempo es posterior a la fecha de resumen_estadisticas.json;
+      // si resumen_estadisticas.json es más reciente, prevalece siempre resumen_estadisticas.json.
+      resumenData = aplicarSolvenciaMasReciente(resumenData);
       window._cacheResumenData = resumenData;
       actualizarTarjetaPizarraSolvencia(resumenData, (esVistaMunicipal && mun) ? mun : null);
-
-      // Sincronización transparente para Superadministrador: si el documento no existe en Firestore, lo crea
-      if (userData?.rol === 'superadmin' || userData?.rol === 'admin') {
-        try {
-          getDoc(doc(db, 'estadisticas', 'resumen_global')).then(s => {
-            if (!s.exists()) {
-              setDoc(doc(db, 'estadisticas', 'resumen_global'), resumenData).then(() => {
-                console.log("[Zero-Cost Shield] Ficha Resumen inicializada en Firestore exitosamente.");
-              }).catch(() => {});
-            }
-          }).catch(() => {});
-        } catch (eSync) {}
-      }
 
       // 3. Segmentar información (Estadal vs Municipal) con Escudo Anti-Desbordamiento
       const datosMun = getDatosMunicipio(resumenData, munRaw || mun);

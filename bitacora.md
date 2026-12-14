@@ -5989,3 +5989,14 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
     - Se reactivaron `#card-pizarra-solvencia` y `#admin-subnav-solvencia` en `admin.js` e `index.html`, garantizando **0 lecturas de Firestore** en toda la navegación del módulo, filtros municipales/escolares, generación de listados WhatsApp y descargas Excel vía Corte Nocturno (`plaadmin`, `plantadmin`, `munadmin`), manteniendo los botones **`🔄 Actualizar en Vivo`** y **`🔄 Descargar en Vivo al minuto`** restringidos exclusivamente a `zonadmin` y `superadmin`.
   * **Validación y Aprobación:** Verificadas las cifras frescas en servidor local (`http://localhost:5173/`) y aprobado explícitamente por el Super Administrador (*"Sí aprobado"*).
   * **Despliegue en Producción (2026-12-11 ~07:15 VET):** Publicada exitosamente la versión `v2.38.21` en Firebase Hosting (`https://sgh-merida.web.app`), verificada en vivo con `<title>SGH - v2.38.21</title>`, `resumen_estadisticas.json` actualizado al corte `2026-12-11T11:04:14.190Z` (`737/1228` instituciones al 100%) y `manifiesto.json` del Corte Nocturno con `28.828` registros activos.
+
+
+---
+
+## [v2.38.22] - 2026-12-13 (Persistencia Inteligente de Solvencia entre Corte Nocturno y Actualización en Vivo + Activación de GitHub Secrets del Robot Nocturno)
+
+- **Contexto:** Al utilizar el botón `btn-actualizar-solvencia-vivo` y regresar a la Pizarra principal, `loadEstadisticas()` sobrescribía `window._cacheResumenData` con el corte estático anterior (además de ejecutar una lectura extra a `estadisticas/resumen_global`), revertiendo `badge-origen-solvencia-global` y las métricas; paralelamente, el flujo nocturno en GitHub Actions omitía la corrida por ausencia de secretos configurados.
+- **Acciones Ejecutadas:**
+  1. En `webapp/src/admin.js`, carga `no-store` de `/resumen_estadisticas.json` a 0 lecturas de Firestore, comparación cronológica `aplicarSolvenciaMasReciente()` con persistencia de sesión `sessionStorage` y sincronización de alias municipales en `recalcularTotalesSolvenciaResumen()`.
+  2. Configuración cifrada (HTTP 201) de `FIREBASE_SERVICE_ACCOUNT` y `FIREBASE_REFRESH_TOKEN` en GitHub Actions Secrets (`sghmanagermr-gif/sghfirebase`).
+  3. Elevación SemVer a **v2.38.22**, compilación limpia con Vite y despliegue oficial a Firebase Hosting (`https://sgh-merida.web.app`).

@@ -4,6 +4,17 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.22 (13 de Diciembre de 2026)
+
+- **Persistencia Inteligente entre Corte Nocturno (`resumen_estadisticas.json`) y Actualización en Vivo de Solvencia + Activación de Credenciales del Robot Nocturno (`admin.js`, `index.html`, `package.json`, `ejecutar_corte_nocturno.mjs`):**
+  - **Prioridad Estricta a la Última Actualización de `resumen_estadisticas.json` (0 Lecturas Firestore):**
+    - Se configuró la descarga sin caché del navegador (`cache: 'no-store'`) de `resumen_estadisticas.json` en `loadEstadisticas()`, eliminando la consulta innecesaria a `estadisticas/resumen_global` al entrar a la Pizarra (reservándola únicamente como respaldo si el archivo estático fallara).
+    - Se incorporó `aplicarSolvenciaMasReciente()` y respaldo de sesión `guardarSolvenciaVivoEnSesion()` para que, cuando Zona Educativa o Superadmin ejecuten **Actualizar en Vivo**, las métricas frescas y la etiqueta `badge-origen-solvencia-global` se conserven al navegar entre la Pizarra y Solvencia mientras su marca de tiempo sea posterior a la fecha de `resumen_estadisticas.json`, sincronizando todas las variantes y alias de municipios; en cuanto se publique un `resumen_estadisticas.json` más reciente, prevalece automáticamente el nuevo archivo.
+  - **Activación Completa del Robot Nocturno en GitHub Actions:**
+    - Se registraron cifradas en GitHub Secrets las credenciales `FIREBASE_SERVICE_ACCOUNT` y `FIREBASE_REFRESH_TOKEN` para la generación y publicación diaria automática de `resumen_estadisticas.json` y los paquetes `.bin` del Corte Nocturno (11:00 p. m. VET / respaldo 4:15 a. m. VET).
+
+---
+
 ### v2.38.21 (11 de Diciembre de 2026)
 
 - **Ejecución de Corte Real en Vivo sobre Cloud Firestore, Regeneración Integral del Tablero de Solvencia y Paquetes Cifrados del Corte Nocturno, y Activación de la Tarjeta **Solvencia RAC y Bienestar** (`resumen_estadisticas.json`, `corte_nocturno/*.bin`, `admin.js`, `index.html`, `package.json`):**
