@@ -1,6 +1,6 @@
 {
-  "fecha_corte": "2026-12-14T18:27:28.714Z",
-  "total_registros": 29067,
+  "fecha_corte": "2026-12-16T13:57:12.522Z",
+  "total_registros": 29068,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
     "PLANTA CENTRAL": {
@@ -21,12 +21,12 @@
     "LIBERTADOR": {
       "archivo": "LIBERTADOR.bin",
       "registros": 6405,
-      "bytes": 1128517
+      "bytes": 1128520
     },
     "ALBERTO ADRIANI": {
       "archivo": "ALBERTO_ADRIANI.bin",
       "registros": 3411,
-      "bytes": 512769
+      "bytes": 516405
     },
     "GUARAQUE": {
       "archivo": "GUARAQUE.bin",
@@ -56,7 +56,7 @@
     "CAMPO ELIAS": {
       "archivo": "CAMPO_ELIAS.bin",
       "registros": 3299,
-      "bytes": 589473
+      "bytes": 589497
     },
     "PUEBLO LLANO": {
       "archivo": "PUEBLO_LLANO.bin",
@@ -70,8 +70,8 @@
     },
     "ARZOBISPO CHACON": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 862,
-      "bytes": 122288
+      "registros": 868,
+      "bytes": 123757
     },
     "RANGEL": {
       "archivo": "RANGEL.bin",
@@ -110,18 +110,18 @@
     },
     "ZEA": {
       "archivo": "ZEA.bin",
-      "registros": 449,
-      "bytes": 70350
+      "registros": 448,
+      "bytes": 70280
     },
     "SANTOS MARQUINA": {
       "archivo": "SANTOS_MARQUINA.bin",
-      "registros": 480,
-      "bytes": 77898
+      "registros": 481,
+      "bytes": 78050
     },
     "ARICAGUA": {
       "archivo": "ARICAGUA.bin",
-      "registros": 150,
-      "bytes": 21433
+      "registros": 145,
+      "bytes": 21045
     },
     "JULIO CESAR SALAS": {
       "archivo": "JULIO_CESAR.bin",
@@ -156,12 +156,12 @@
     "CAMPO ELÍAS": {
       "archivo": "CAMPO_ELIAS.bin",
       "registros": 3299,
-      "bytes": 589473
+      "bytes": 589497
     },
     "ARZOBISPO CHACÓN": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 862,
-      "bytes": 122288
+      "registros": 868,
+      "bytes": 123757
     },
     "RIVAS DÁVILA": {
       "archivo": "RIVAS_DAVILA.bin",
