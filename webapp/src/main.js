@@ -2647,74 +2647,89 @@ window.actualizarMetricasPizarraUsuario = function() {
       }
     }
 
-    // Secciones / Aulas
-    let totalSecciones = 0;
-    // Prioridad 1: Contar secciones reales configuradas en matrícula
-    if (mat) {
-      if (mat.basica) {
-        if (mat.basica["20000"]) {
-          const m = mat.basica["20000"];
-          const matObj = m.maternal || m.materna;
-          if (matObj && typeof matObj === 'object') {
-            totalSecciones += Object.keys(matObj).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
-          }
-          if (m.preescolar && typeof m.preescolar === 'object') {
-            totalSecciones += Object.keys(m.preescolar).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
-          }
-        }
-        if (mat.basica["21000"]) {
-          for (let g = 1; g <= 6; g++) {
-            const gObj = mat.basica["21000"][String(g)];
-            if (gObj && typeof gObj === 'object') {
-              totalSecciones += Object.keys(gObj).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
-            }
-          }
-        }
+    // Secciones / Aulas (Cálculo unificado por nivel/plan sin omitir Media cuando existe Inicial/Primaria)
+    const countSecKeys = (obj) => {
+      if (!obj || typeof obj !== 'object') return 0;
+      return Object.keys(obj).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
+    };
+    const countSpNode = (node) => {
+      if (typeof node === 'number') return Math.min(Math.max(0, node), 15);
+      if (!node || typeof node !== 'object') return 0;
+      let acc = 0;
+      for (const [subK, subVal] of Object.entries(node)) {
+        if (subK.startsWith('total')) continue;
+        if (typeof subVal === 'number') acc += Math.min(Math.max(0, subVal), 15);
+        else if (subVal && typeof subVal === 'object') acc += countSecKeys(subVal);
       }
-      if (mat.modalidades?.especial?.grupos) {
-        totalSecciones += Object.keys(mat.modalidades.especial.grupos).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
-      }
-      if (mat.modalidades?.adulto?.grupos) {
-        totalSecciones += Object.keys(mat.modalidades.adulto.grupos).filter(k => k.length === 1 && /^[A-Z]$/i.test(k)).length;
-      }
-      if (mat.media) {
-        ['media-general', 'media-tecnica'].forEach(mod => {
-          if (mat.media[mod]) {
-            for (const menc in mat.media[mod]) {
-              if (menc.startsWith('total-')) continue;
-              const mencObj = mat.media[mod][menc];
-              if (typeof mencObj === 'object' && mencObj !== null) {
-                for (const yr in mencObj) {
-                  if (yr.startsWith('total-')) continue;
-                  const yrObj = mencObj[yr];
-                  if (typeof yrObj === 'object' && yrObj !== null) {
-                    totalSecciones += Object.keys(yrObj).filter(k => k.length === 1 && !k.startsWith('total') && /^[A-Z]$/i.test(k)).length;
-                  }
-                }
-              }
-            }
-          }
-        });
-      }
-    }
+      return acc;
+    };
 
-    // Prioridad 2: Si no hubo secciones en matrícula, contar desde secciones-planes con filtros de saneamiento
-    if (totalSecciones === 0) {
-      const sp = dp['secciones-planes'] || window.currentPlantel?.['secciones-planes'] || {};
-      for (const k in sp) {
-        const val = sp[k];
-        if (typeof val === 'number') totalSecciones += Math.min(val, 15);
-        else if (typeof val === 'object' && val !== null) {
-          for (const subK in val) {
-            const subVal = val[subK];
-            if (typeof subVal === 'number') totalSecciones += Math.min(subVal, 15);
-            else if (typeof subVal === 'object' && subVal !== null) {
-              totalSecciones += Object.keys(subVal).filter(sk => /^[A-Z]$/i.test(sk) || sk === 'U').length;
-            }
-          }
-        }
+    const sp = dp?.['secciones-planes'] || window.currentPlantel?.['secciones-planes'] || {};
+    let totalSecciones = 0;
+
+    // 1. Educación Inicial (Plan 20000: Maternal y Preescolar)
+    const matObj = mat?.basica?.['20000']?.maternal || mat?.basica?.['20000']?.materna;
+    let secMat = countSecKeys(matObj);
+    if (secMat === 0 && (sp?.['20000']?.maternal || sp?.['20000']?.materna)) {
+      secMat = countSpNode(sp['20000'].maternal || sp['20000'].materna);
+    }
+    let secPre = countSecKeys(mat?.basica?.['20000']?.preescolar);
+    if (secPre === 0 && sp?.['20000']?.preescolar) {
+      secPre = countSpNode(sp['20000'].preescolar);
+    }
+    totalSecciones += secMat + secPre;
+
+    // 2. Educación Primaria (Plan 21000: 1ro a 6to grado)
+    let secPri = 0;
+    for (let g = 1; g <= 6; g++) {
+      const deMat = countSecKeys(mat?.basica?.['21000']?.[String(g)]);
+      if (deMat > 0) {
+        secPri += deMat;
+      } else if (sp?.['21000'] && typeof sp['21000'] === 'object') {
+        secPri += Math.min(Math.max(0, parseInt(sp['21000'][String(g)] || 0) || 0), 15);
       }
     }
+    if (secPri === 0 && typeof sp?.['21000'] === 'number') {
+      secPri = Math.min(Math.max(0, sp['21000']), 15);
+    }
+    totalSecciones += secPri;
+
+    // 3. Modalidades Especial y Adultos
+    let secEsp = countSecKeys(mat?.modalidades?.especial?.grupos);
+    if (secEsp === 0 && sp?.especial !== undefined) secEsp = countSpNode(sp.especial);
+    let secAdu = countSecKeys(mat?.modalidades?.adulto?.grupos);
+    if (secAdu === 0 && sp?.adulto !== undefined) secAdu = countSpNode(sp.adulto);
+    totalSecciones += secEsp + secAdu;
+
+    // 4. Media General y Media Técnica (las secciones por año viven en secciones-planes cuando mat.media solo guarda totales)
+    const mediaPlanesContados = new Set();
+    if (mat?.media) {
+      ['media-general', 'media-tecnica'].forEach(mod => {
+        if (!mat.media[mod]) return;
+        for (const menc in mat.media[mod]) {
+          if (menc.startsWith('total-')) continue;
+          const mencObj = mat.media[mod][menc];
+          if (typeof mencObj !== 'object' || mencObj === null) continue;
+          let secMenc = 0;
+          for (const yr in mencObj) {
+            if (yr.startsWith('total-')) continue;
+            const yrObj = mencObj[yr];
+            if (typeof yrObj === 'object' && yrObj !== null) {
+              secMenc += countSecKeys(yrObj);
+            }
+          }
+          if (secMenc > 0) {
+            totalSecciones += secMenc;
+            mediaPlanesContados.add(menc);
+          }
+        }
+      });
+    }
+    Object.keys(sp || {}).forEach(planId => {
+      if (planId === '20000' || planId === '21000' || planId === 'especial' || planId === 'adulto') return;
+      if (mediaPlanesContados.has(planId)) return;
+      totalSecciones += countSpNode(sp[planId]);
+    });
 
 
 

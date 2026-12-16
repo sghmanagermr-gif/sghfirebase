@@ -13222,3 +13222,146 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Despliegue en producción completado y verificado en vivo en https://sgh-merida.web.app bajo la versión v2.38.21, con la tarjeta y el tablero Solvencia RAC y Bienestar activos a cero lecturas sobre las cifras actualizadas de hoy (737 de 1.228 instituciones al 100 % y 28.828 registros en el Corte Nocturno cifrado).
+
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectados: padrebarilla@gmail.com  
+> correos_afectados: rachectorjosemenaguerrero@gmail.com, ib2016osunar@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo `correos_afectados` ejecutado para `padrebarilla@gmail.com` (`ON15631406`), `rachectorjosemenaguerrero@gmail.com` (`OD13711414`) e `ib2016osunar@gmail.com` (`S1360D1414`): cuentas verificadas en Firebase Auth (`emailVerified: true`), perfiles asegurados en `usuarios/` como `APROBADO` (`HTTP 200`) y emitidos sus enlaces OOB `PASSWORD_RESET`.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Por qué np puedo ver ningún usaurio plaadmin y munadmin de ARICAGUA. Eso es preocupante  
+> *(Adjunta captura de pantalla de Usuarios del Sistema mostrando el filtro ARICAGUA vacío)*
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se informó que en el respaldo del 1 de diciembre (`usuarios.json`) los otros 22 municipios tienen `munadmin` y `plaadmin`, mientras ARICAGUA tiene 0 usuarios en `usuarios`, 0 coincidencias entre las 158 cuentas solo en Auth y 0 planteles con matrícula en la plataforma.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Imposible. Este es mensaje me lo envió el responsable de Aricagua el día 12 de noviembre de 2026. Y obviamente el responsable de ese municipio, se registro días antes. 😭  
+> Municipio: *ARICAGUA*  
+> *Cantidad Total de planteles* Nacionales 10 Estadales 13  
+> Cantidad de planteles que se registraron *con éxito* al SGH: 23  
+> Cantidad de planteles que no se registraron al SGH.  
+> Nota :Faltan de registrar secciones de preescolar Nuevas que el sistema no me permite...
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Auditoría forense completa cruzando el respaldo del 1 de diciembre, el corte del 11 de diciembre, Firebase Auth (`1.379` cuentas), Google Sheets (`rac_actualizado`) y `sgh-mr - copia/Analisis_x_Municipio/Aricagua`: los 23 planteles y 150 trabajadores de Aricagua figuran en Firestore desde la siembra de agosto y la migración automática del RAC (9–11 de noviembre), con 0 matrícula cargada y 0 usuarios en `usuarios`. Se explicó el origen del reporte del 12 de noviembre y cómo habilitar el Plan 20000 y verificar/dar de alta al coordinador municipal.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectados: auramarinasaavedradetorres@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo ejecutado para `auramarinasaavedradetorres@gmail.com` (`OLGA MARQUEZ RIVAS`, C.I. `13524535`, `OD13071412`, Libertador): correo verificado en Firebase Auth (`HTTP 200`), perfil confirmado como `APROBADO` en el respaldo del 1 de diciembre (Firestore arrojaba cuota 429 en ese instante) y generado el enlace `PASSWORD_RESET`.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> creo que no estoy entendiendo bien el funcionamiento del boton id="btn-actualizar-solvencia-vivo". Al darle clic, no veo actualización segura. Porque al salir de la pantalla Solvencia RAC y Bienestar Social y volver a entrar se ve la metrica anterior, y cambia el id="badge-origen-solvencia-global" a la fecha anterior.  
+> Antes de que hagas cualquier cosa, necesito el parte instirucional real de los municipios insolventes.  
+> Más adelante ase arreglará lo que sucede
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Entrega del Parte Institucional Real en Vivo al 13 de diciembre de 2026 (12:28 p. m.) verificando las 1.227 portadas y los 161 planteles sin sello reciente (`1.052 / 1.230` instituciones al 100 % — `85,5 %`; 10 municipios solventes al 100 % y 14 jurisdicciones insolventes), y explicación de la causa por la que se revertía la etiqueta al volver a la Pizarra.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correo_afectado escuelafranciscoespejo26@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo ejecutado para `escuelafranciscoespejo26@gmail.com` (`MARY LEYDA RUJANO ARELLANO`, C.I. `28378762`, `OD16021405`, Arzobispo Chacón): correo verificado, perfil `APROBADO` en vivo y generado enlace `PASSWORD_RESET`.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> correos_afectados: institucionbolivar2000@gmail.com
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Protocolo ejecutado para `institucionbolivar2000@gmail.com` (`LIBELES`, C.I. `9029443`, `OD00661401`, Alberto Adriani): activada verificación de correo en Firebase Auth (`HTTP 200`), confirmado perfil `APROBADO` en vivo y generado enlace `PASSWORD_RESET`.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> "Lee el archivo SKILL_sgh_firebase.md de webapp-expert usando tu herramienta view_file antes de hacer cualquier otra cosa."  
+> *(Adjunta video WhatsApp_Video_2026-12-15_at_21.04.06.mp4 sobre `OD11171405` - NER NO 585 / Alejandra Ramírez mostrando 12 secciones en la Ficha y 7 en la Pizarra Escolar)*
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Lectura previa de `SKILL_sgh_firebase.md` y explicación clara sin modificar archivos: en Inicial y Primaria las secciones viven con letra dentro de matrícula (`7`), mientras que en Media General y Técnica (`Plan 31059`) matrícula guarda solo totales de alumnos y las `5` secciones se guardan en `secciones-planes`. La Ficha suma ambos orígenes (`12`), mientras el contador de la Pizarra Escolar se detenía si el primer conteo no era cero (`7`).
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> ¿Y cómo se resuelve eso?
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se explicó cómo unificar el cálculo de secciones en la Pizarra Escolar por cada nivel/plan sin duplicar conteos ni consumir lecturas extra, y se propuso aplicar también el resguardo de persistencia en vivo de Solvencia.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Haz las dos cosas por favor
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se aplicaron ambos cambios en `webapp/src/main.js` y `webapp/src/admin.js`, se compiló en Vite sin errores y se solicitó confirmación de satisfacción.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí, satisfactorios. Súbelo a Firebase
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Cierre completo de la versión v2.38.23 sobre la rama sincronizada con el Corte Nocturno del 14 de diciembre: versión incrementada en `webapp/package.json`, `webapp/index.html` y `scripts/ejecutar_corte_nocturno.mjs`; documentado en `versiones.md`, `bitacora.md` y `conversaciones.md`; compilación en Vite, publicación en vivo en Firebase Hosting (`https://sgh-merida.web.app`) y respaldo exitoso en GitHub (`origin/main`).

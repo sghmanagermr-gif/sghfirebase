@@ -2076,6 +2076,7 @@ export function initAdminDashboard(dbInstance, user) {
 
   function renderSolvenciaCompleta(resumenData, filtroMun = null) {
     if (!resumenData) return;
+    if (!resumenData._ultimaSyncVivo) aplicarSolvenciaMasReciente(resumenData);
     window._cacheResumenData = resumenData;
 
     const activeUser = window.sgh_user_data || userData;
@@ -2302,6 +2303,7 @@ export function initAdminDashboard(dbInstance, user) {
   function abrirDetalleSolvenciaMunicipio(munNombre, resumenData, opcionesPreservar = null) {
     if (!resumenData) resumenData = window._cacheResumenData;
     if (!resumenData) return;
+    if (!resumenData._ultimaSyncVivo) aplicarSolvenciaMasReciente(resumenData);
 
     const activeUser = window.sgh_user_data || userData;
     const esMunAdminStrict = (activeUser?.rol === 'munadmin');
@@ -2667,7 +2669,7 @@ export function initAdminDashboard(dbInstance, user) {
         abrirDetalleSolvenciaMunicipio(munObjetivo, resumenData, opcionesActuales);
         showToast(`Municipio ${munObjetivo} actualizado en vivo (${docsLeidos.length} portadas verificadas, ${sellosAplicados} con sello reciente).`, "success", 4500);
       } else {
-        renderSolvenciaCompleta(resumenData, munPizarra);
+        renderSolvenciaCompleta(resumenData);
         showToast(`Solvencia estadal actualizada en vivo (${docsLeidos.length} portadas verificadas, ${sellosAplicados} con sello reciente).`, "success", 4500);
       }
     } catch (err) {

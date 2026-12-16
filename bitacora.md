@@ -6000,3 +6000,21 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
   1. En `webapp/src/admin.js`, carga `no-store` de `/resumen_estadisticas.json` a 0 lecturas de Firestore, comparación cronológica `aplicarSolvenciaMasReciente()` con persistencia de sesión `sessionStorage` y sincronización de alias municipales en `recalcularTotalesSolvenciaResumen()`.
   2. Configuración cifrada (HTTP 201) de `FIREBASE_SERVICE_ACCOUNT` y `FIREBASE_REFRESH_TOKEN` en GitHub Actions Secrets (`sghmanagermr-gif/sghfirebase`).
   3. Elevación SemVer a **v2.38.22**, compilación limpia con Vite y despliegue oficial a Firebase Hosting (`https://sgh-merida.web.app`).
+
+
+---
+
+## [v2.38.23] - 2026-12-15 (Conteo Unificado de Secciones / Aulas en Pizarra Escolar, Refuerzo de Persistencia en Vivo de Solvencia y Rescates `correos_afectados`)
+
+- **Módulos:** Pizarra Escolar (`webapp/src/main.js`), Pizarra Administrativa y Solvencia (`webapp/src/admin.js`), Firebase Authentication REST (`identitytoolkit`), Metadatos SemVer (`webapp/package.json`, `webapp/index.html`, `scripts/ejecutar_corte_nocturno.mjs`).
+- **Acciones, Diagnósticos y Decisiones Arquitectónicas:**
+  * **Protocolos `correos_afectados` (11 al 15 de Diciembre de 2026):**
+    - Regularización de verificación de correo en Firebase Auth (`emailVerified: true`), validación de perfil en Firestore (`usuarios/`) y generación de enlaces directos `PASSWORD_RESET` para `padrebarilla@gmail.com` (`ON15631406`), `rachectorjosemenaguerrero@gmail.com` (`OD13711414`), `ib2016osunar@gmail.com` (`S1360D1414`), `auramarinasaavedradetorres@gmail.com` (`OD13071412`, Libertador), `escuelafranciscoespejo26@gmail.com` (`OD16021405`, Arzobispo Chacón) e `institucionbolivar2000@gmail.com` (`OD00661401`, Alberto Adriani).
+  * **Auditoría Forense del Municipio Aricagua y Parte Institucional Real en Vivo (11 y 13 de Diciembre de 2026):**
+    - Auditoría cruzada de Aricagua (confirmando 23 planteles y 150 cargos migrados vía RAC 9–11 de noviembre, 0 usuarios registrados en `usuarios/` y 0 matrícula en vivo) y emisión del Parte Institucional Real en Vivo del 13 de diciembre (`1.052 / 1.230` instituciones al 100 %).
+  * **Conteo Unificado de Secciones / Aulas en Pizarra Escolar (`webapp/src/main.js`):**
+    - Al analizar el caso testigo reportado en video (`OD11171405` - NER NO 585 / Alejandra Ramírez, Arzobispo Chacón), se verificó que la Ficha de Auditoría mostraba `12` secciones (`1` Preescolar + `6` Primaria + `5` Media General Plan `31059`), mientras la Pizarra Escolar mostraba `7` porque `actualizarMetricasPizarraUsuario` solo leía `secciones-planes` cuando `totalSecciones === 0`.
+    - Se refactorizó el cálculo por nivel/plan (`countSecKeys`, `countSpNode`) para sumar de forma independiente Inicial (`20000`), Primaria (`21000`), Especial, Adultos y Media General/Técnica sin omitir Media cuando existe Inicial/Primaria ni duplicar alias (`maternal`/`materna`), mostrando **`12`** aulas activas con **0 lecturas adicionales**.
+  * **Refuerzo de Persistencia en Vivo de Solvencia (`webapp/src/admin.js`):**
+    - Se reforzaron `renderSolvenciaCompleta` y `abrirDetalleSolvenciaMunicipio` aplicando `aplicarSolvenciaMasReciente` si aún no estaba marcada la sincronización en vivo, y se corrigió la llamada de `actualizarSolvenciaEnVivo(null)` para evitar que `munPizarra` filtrase el tablero estadal completo al actualizar en vivo.
+  * **Validación y Despliegue:** Aprobado por el Super Administrador (*"Sí, satisfactorios. Súbelo a Firebase"*), compilado con Vite y publicado en Firebase Hosting (`https://sgh-merida.web.app`) conservando el Corte Nocturno del 14 de diciembre (`b99fd92`, `1.071 / 1.227` instituciones solventes).

@@ -4,6 +4,19 @@ Este archivo constituye el registro cronológico y estructurado de todas las ver
 
 ---
 
+### v2.38.23 (15 de Diciembre de 2026)
+
+- **Conteo Unificado de Secciones / Aulas en Pizarra Escolar y Refuerzo de Persistencia en Vivo de Solvencia (`main.js`, `admin.js`, `index.html`, `package.json`, `ejecutar_corte_nocturno.mjs`):**
+  - **Cálculo Unificado de Secciones / Aulas en Pizarra del Plantel (`webapp/src/main.js`):**
+    - Se eliminó la condición excluyente (`if (totalSecciones === 0)`) que omitía las secciones de **Media General y Media Técnica** alojadas en `secciones-planes` cada vez que un plantel ya tenía secciones registradas en Educación Inicial o Primaria dentro de `matricula`.
+    - La tarjeta **Secciones / Aulas** suma ahora cada nivel y modalidad de forma independiente y sin duplicaciones (Inicial `20000`, Primaria `21000`, Especial, Adultos y todos los planes de Media General y Técnica como `31059`, `31060` y menciones técnicas), igualando exactamente el total consolidado de la Ficha de Auditoría Rápida (validado en `OD11171405` - NER NO 585 / Alejandra Ramírez: `1` Preescolar + `6` Primaria + `5` Media General = **`12`** aulas activas).
+  - **Refuerzo de Persistencia en Vivo de Solvencia RAC y Bienestar (`webapp/src/admin.js`):**
+    - Se añadieron resguardos en `renderSolvenciaCompleta` y `abrirDetalleSolvenciaMunicipio` para aplicar automáticamente la caché en vivo de la sesión cuando sea más reciente que el corte base, y se aseguró en `actualizarSolvenciaEnVivo(null)` que el botón global conserve siempre visibles las 23 jurisdicciones y Planta Central sin quedar filtrado por el selector de la Pizarra.
+  - **Operaciones de Rescate `correos_afectados` (11 al 15 de Diciembre de 2026):**
+    - Regularización de acceso, verificación en Auth (`emailVerified: true`) y emisión de enlaces OOB `PASSWORD_RESET` para `padrebarilla@gmail.com` (`ON15631406`), `rachectorjosemenaguerrero@gmail.com` (`OD13711414`), `ib2016osunar@gmail.com` (`S1360D1414`), `auramarinasaavedradetorres@gmail.com` (`OD13071412`), `escuelafranciscoespejo26@gmail.com` (`OD16021405`) e `institucionbolivar2000@gmail.com` (`OD00661401`).
+
+---
+
 ### v2.38.22 (13 de Diciembre de 2026)
 
 - **Persistencia Inteligente entre Corte Nocturno (`resumen_estadisticas.json`) y Actualización en Vivo de Solvencia + Activación de Credenciales del Robot Nocturno (`admin.js`, `index.html`, `package.json`, `ejecutar_corte_nocturno.mjs`):**
