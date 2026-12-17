@@ -1,6 +1,6 @@
 {
-  "fecha_corte": "2026-12-16T13:57:12.522Z",
-  "total_registros": 29068,
+  "fecha_corte": "2026-12-17T09:14:02.168Z",
+  "total_registros": 29089,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
     "PLANTA CENTRAL": {
@@ -26,7 +26,7 @@
     "ALBERTO ADRIANI": {
       "archivo": "ALBERTO_ADRIANI.bin",
       "registros": 3411,
-      "bytes": 516405
+      "bytes": 516583
     },
     "GUARAQUE": {
       "archivo": "GUARAQUE.bin",
@@ -70,8 +70,8 @@
     },
     "ARZOBISPO CHACON": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 868,
-      "bytes": 123757
+      "registros": 867,
+      "bytes": 123669
     },
     "RANGEL": {
       "archivo": "RANGEL.bin",
@@ -120,8 +120,8 @@
     },
     "ARICAGUA": {
       "archivo": "ARICAGUA.bin",
-      "registros": 145,
-      "bytes": 21045
+      "registros": 167,
+      "bytes": 23685
     },
     "JULIO CESAR SALAS": {
       "archivo": "JULIO_CESAR.bin",
@@ -160,8 +160,8 @@
     },
     "ARZOBISPO CHACÓN": {
       "archivo": "ARZOBISPO_CHACON.bin",
-      "registros": 868,
-      "bytes": 123757
+      "registros": 867,
+      "bytes": 123669
     },
     "RIVAS DÁVILA": {
       "archivo": "RIVAS_DAVILA.bin",
