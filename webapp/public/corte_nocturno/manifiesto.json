@@ -1,5 +1,5 @@
 {
-  "fecha_corte": "2026-12-17T09:14:02.168Z",
+  "fecha_corte": "2026-12-18T09:07:40.582Z",
   "total_registros": 29089,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
@@ -26,7 +26,7 @@
     "ALBERTO ADRIANI": {
       "archivo": "ALBERTO_ADRIANI.bin",
       "registros": 3411,
-      "bytes": 516583
+      "bytes": 516657
     },
     "GUARAQUE": {
       "archivo": "GUARAQUE.bin",
@@ -71,7 +71,7 @@
     "ARZOBISPO CHACON": {
       "archivo": "ARZOBISPO_CHACON.bin",
       "registros": 867,
-      "bytes": 123669
+      "bytes": 123686
     },
     "RANGEL": {
       "archivo": "RANGEL.bin",
@@ -161,7 +161,7 @@
     "ARZOBISPO CHACÓN": {
       "archivo": "ARZOBISPO_CHACON.bin",
       "registros": 867,
-      "bytes": 123669
+      "bytes": 123686
     },
     "RIVAS DÁVILA": {
       "archivo": "RIVAS_DAVILA.bin",
