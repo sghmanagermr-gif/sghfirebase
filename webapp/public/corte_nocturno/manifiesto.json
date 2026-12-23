@@ -1,5 +1,5 @@
 {
-  "fecha_corte": "2026-12-22T09:49:44.041Z",
+  "fecha_corte": "2026-12-23T09:31:23.917Z",
   "total_registros": 29089,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
@@ -111,7 +111,7 @@
     "ZEA": {
       "archivo": "ZEA.bin",
       "registros": 448,
-      "bytes": 70280
+      "bytes": 70279
     },
     "SANTOS MARQUINA": {
       "archivo": "SANTOS_MARQUINA.bin",
