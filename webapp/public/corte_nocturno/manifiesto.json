@@ -1,5 +1,5 @@
 {
-  "fecha_corte": "2026-12-23T09:31:23.917Z",
+  "fecha_corte": "2026-12-24T09:48:05.347Z",
   "total_registros": 29089,
   "algoritmo": "AES-256-GCM+GZIP",
   "municipios": {
@@ -11,7 +11,7 @@
     "TOVAR": {
       "archivo": "TOVAR.bin",
       "registros": 1690,
-      "bytes": 288820
+      "bytes": 288823
     },
     "ANDRES BELLO": {
       "archivo": "ANDRES_BELLO.bin",
