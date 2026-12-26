@@ -6018,3 +6018,16 @@ A solicitud del Super Administrador (Lic. Luis Alfonso Pérez), se formaliza y r
   * **Refuerzo de Persistencia en Vivo de Solvencia (`webapp/src/admin.js`):**
     - Se reforzaron `renderSolvenciaCompleta` y `abrirDetalleSolvenciaMunicipio` aplicando `aplicarSolvenciaMasReciente` si aún no estaba marcada la sincronización en vivo, y se corrigió la llamada de `actualizarSolvenciaEnVivo(null)` para evitar que `munPizarra` filtrase el tablero estadal completo al actualizar en vivo.
   * **Validación y Despliegue:** Aprobado por el Super Administrador (*"Sí, satisfactorios. Súbelo a Firebase"*), compilado con Vite y publicado en Firebase Hosting (`https://sgh-merida.web.app`) conservando el Corte Nocturno del 14 de diciembre (`b99fd92`, `1.071 / 1.227` instituciones solventes).
+
+
+---
+
+## [Operación Zero-Cost] - 2026-12-26 (Exportación JSON Limpia de `cargos_personal` desde Corte Nocturno Oficial — 1 Lectura Firestore)
+
+- **Contexto y Protección de Cuota Spark:** El Super Administrador solicitó exportar `cargos_personal` a formato `.json` mostrando captura de la consola Firestore con `35 k` lecturas consumidas en las últimas 24 horas (debido al corte nocturno automático de las 5:23 a. m. VET) y solo `2` escrituras en el día. Para proteger el margen restante de la cuota gratuita (`50.000` lecturas/día) sin provocar HTTP `429`, se presentó cuadro comparativo detallado entre el esquema limpio del Corte Nocturno (`70` columnas canónicas unificadas) y el respaldo crudo 1:1 de Firestore (`199` llaves históricas).
+- **Ejecución (`scratch/exportar_json_corte_nocturno.mjs`):**
+  1. Se obtuvo la llave `AES-256-GCM` desde `configuracion/corte_nocturno` (**1 sola lectura en Firestore**).
+  2. Se descargaron y descifraron los `24` paquetes `.bin` del Corte Nocturno de hoy (`2026-12-26T09:23:21.837Z`, `manifiesto.json`) alojados en Firebase Hosting (`0` lecturas adicionales).
+  3. Se generó y validó el archivo `consultas/cargos_personal_2026-12-26.json` (`72,31 MB`), con **`29.089` de `29.089` registros activos**, **`70` campos oficiales unificados** (incluidas las 7 columnas pedagógicas del RAC, Bienestar Social y enriquecimiento institucional de planteles), ordenado por Municipio, Código Plantel (DEA) y Apellidos y Nombres.
+  4. Se redactó el texto descriptivo oficial de procedencia y estructura del JSON para entregar a otro agente IA.
+- **Validación:** Confirmada plena satisfacción por el Super Administrador (*"Sí satisfactorios"*). Sin cambios en código productivo de `webapp/` (versión congelada en `v2.38.23`).

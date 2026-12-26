@@ -13365,3 +13365,102 @@ Creo que solo 2 están en el RAC.xlsx"
 
 > **Respuesta del Agente:**  
 > Cierre completo de la versión v2.38.23 sobre la rama sincronizada con el Corte Nocturno del 14 de diciembre: versión incrementada en `webapp/package.json`, `webapp/index.html` y `scripts/ejecutar_corte_nocturno.mjs`; documentado en `versiones.md`, `bitacora.md` y `conversaciones.md`; compilación en Vite, publicación en vivo en Firebase Hosting (`https://sgh-merida.web.app`) y respaldo exitoso en GitHub (`origin/main`).
+
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> "Lee el archivo SKILL_sgh_firebase.md de webapp-expert usando tu herramienta view_file antes de hacer cualquier otra cosa."  
+> se requiere que conviertas la colección cargos_personal de la base de datos Firestore en un .json  
+> *(Adjunta captura de uso de Firestore mostrando 35 k lecturas, 2 escrituras y 0 eliminaciones entre dic 25 y dic 26)*
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Tras leer `SKILL_sgh_firebase.md` y evaluar la captura de cuota (`35.000` de `50.000` lecturas usadas, con el Corte Nocturno de hoy 26/12/2026 a las 5:23 a. m. ya ejecutado con `29.089` registros y solo `2` escrituras en el día), se advirtió que una descarga en vivo directa agotaría la cuota a mitad de camino y se propusieron dos opciones seguras: **Opción A** (descifrar los 24 paquetes del Corte Nocturno de hoy en segundos consumiendo 1 sola lectura) u **Opción B** (descarga cruda 1:1 tras el reinicio de cuota).
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Se requiere la opción B, pero si diariamente el corte nocturno se ejecuta, nunca podrás ejecutar la opción B. Coménntame
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se confirmó la observación estratégica del administrador (el Robot Nocturno consume ~31.000 lecturas diarias dejando ~19.000 libres, insuficientes para una segunda descarga completa de ~29.500 el mismo día) y se plantearon tres soluciones: (1) pausar el Robot 1 sola noche para ejecutar la descarga cruda con las 50.000 lecturas intactas, (2) descargar en 2 tramos usando el separador de libro, y (3) mejora definitiva para que el propio Robot guarde el respaldo crudo privado en GitHub Actions durante su corrida diaria a 0 lecturas extras.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Me parece bien la combinación y luego la activación de la 3. Pero primero dime: con el corte nocturno actual de hoy 26 de diciembre a las 5:23 a. m., ¿se puede crear el json?
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se confirmó que sí es posible generarlo en segundos con apenas 1 lectura de Firestore desde los 24 paquetes del Corte Nocturno de hoy (29.089 trabajadores activos), aclarando que incluye los campos oficiales limpios y unificados, y no los identificadores internos de documento ni marcas técnicas de creación/modificación de Firestore.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Antes de generar ahora mismo el JSON, primero dime: ¿Cuáles son esos identificadores internos de cada documento o las marcas técnicas de creación/modificación interna de Firestore o campos antiguos duplicados que el sistema descarta al armar los 71 campos limpios? Dame una lista para poder entender:
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se detalló en cuatro grupos claros (identificador único del documento y fechas de creación/modificación, banderas técnicas de migración/Planta Central, residuos de 199 nombres de campo duplicados heredados que el Corte Nocturno unifica sin perder información, y cascarones vacíos/registros DEMO filtrados).
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Pero sigo sin entender ¿Dame un cuadro comparativo de los campos de la versión Corte Nocturno y la versión respaldo 1:1? en formato .md
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se generó el documento comparativo completo en formato Markdown (`comparativa_corte_nocturno_vs_respaldo_1a1.md`) contrastando campo por campo el esquema limpio del Corte Nocturno frente a las 199 llaves históricas del respaldo crudo 1:1 de Firestore.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> eso quiere decir que si me sirve generar el JSON del Corte Nocturno de hoy, porque a pesar que en la base de datos cruda existen campos como por ejemplo: cedula / CEDULA / cedula-identidad, en ese JSON aparecerá como solo Cédula (con la tilde): ¿es correcto?
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se confirmó que es totalmente correcto: cada trabajador aparece una sola vez con sus campos unificados y nombres legibles con tilde (Cédula, Apellidos y Nombres, Género, Código Plantel (DEA), Situación Laboral, Talla Pantalón, etc.), sin duplicados ni residuos técnicos.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> sí, generalo, y además redactarás un mensaje a un agente IA dando a conocer la procedencia del JSON
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Se generó `consultas/cargos_personal_2026-12-26.json` (`72,31 MB`, `29.089` registros activos, `70` columnas limpias, corte `2026-12-26T09:23:21.837Z`) descifrando los 24 paquetes oficiales del Corte Nocturno con apenas 1 lectura en Firestore, se entregó el mensaje descriptivo listo para otro agente IA y se realizó la pregunta protocolar de satisfacción.
+
+---
+
+* **Emisor:** Usuario (Super Administrador)
+
+> **Mensaje del Usuario:**  
+> Sí satisfactorios
+
+* **Emisor:** Agente (Antigravity)
+
+> **Respuesta del Agente:**  
+> Registro cerrado en `bitacora.md` y `conversaciones.md` y respaldo sincronizado en GitHub (`origin/main`), manteniendo la versión productiva en `v2.38.23` al no requerirse modificaciones en la aplicación web.
